@@ -67,3 +67,8 @@ PACKAGECONFIG:remove:mx91-nxp-bsp:pn-qtbase = "gles2"
 PACKAGECONFIG:append:mx91-nxp-bsp:pn-qtbase = " no-opengl linuxfb"
 
 PACKAGECONFIG:append:pn-networkmanager = " modemmanager ppp"
+# systemd is packaged for the shared tune arch and must build identically for
+# every machine. It only recommends the machine-specific cargt-network-config,
+# which does not change its contents, so keep that dependency out of its
+# signature (as meta-freescale does for imx-gpu-viv->kernel-module-imx-gpu-viv).
+SIGGEN_EXCLUDE_SAFE_RECIPE_DEPS:append = " systemd->cargt-network-config"
