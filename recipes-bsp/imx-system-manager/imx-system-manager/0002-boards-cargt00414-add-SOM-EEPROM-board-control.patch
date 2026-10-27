@@ -14,11 +14,16 @@ byte per value word, 1-16 bytes per call. Writes must stay within one
 page; the SM polls the EEPROM address until the write cycle is done
 (tWR is 5 ms max, polled every 500 us for up to 10 ms). Agents reach it
 as board control 8 (0x8000 | 8); the cfg grants it to AP-NS.
+BRD_SM_ControlAttributes reports it as extended get/set, like the PCA2131.
 
 Upstream-Status: Inappropriate [Cargt board specific]
 ---
+ boards/cargt00414/sm/brd_sm_control.c | 156 +++++++++++++++++++++++++-
+ boards/cargt00414/sm/brd_sm_control.h |   3 +-
+ 2 files changed, 157 insertions(+), 2 deletions(-)
+
 diff --git a/boards/cargt00414/sm/brd_sm_control.c b/boards/cargt00414/sm/brd_sm_control.c
-index 40bf502..5bfde92 100755
+index 2c8e360..d953ab2 100755
 --- a/boards/cargt00414/sm/brd_sm_control.c
 +++ b/boards/cargt00414/sm/brd_sm_control.c
 @@ -41,6 +41,7 @@
@@ -59,9 +64,19 @@ index 40bf502..5bfde92 100755
 +    const uint32_t *val);
 +
  /*--------------------------------------------------------------------------*/
- /* Set a control value                                                      */
+ /* Get control attributes                                                   */
  /*--------------------------------------------------------------------------*/
-@@ -164,6 +186,10 @@ int32_t BRD_SM_ControlExtSet(uint32_t ctrlId, uint32_t addr,
+@@ -81,7 +103,8 @@ int32_t BRD_SM_ControlAttributes(uint32_t ctrlId, bool *get, bool *set,
+             *action = false;
+             *notify = true;
+         }
+-        else if (ctrlId == BRD_SM_CTRL_PCA2131)
++        else if ((ctrlId == BRD_SM_CTRL_PCA2131)
++            || (ctrlId == BRD_SM_CTRL_EEPROM))
+         {
+             *get = false;
+             *set = false;
+@@ -218,6 +241,10 @@ int32_t BRD_SM_ControlExtSet(uint32_t ctrlId, uint32_t addr,
          {
              status = BRD_SM_BbmRtcWrite(addr, numVal, val);
          }
@@ -72,7 +87,7 @@ index 40bf502..5bfde92 100755
          else
          {
              status = SM_ERR_NOT_SUPPORTED;
-@@ -198,6 +224,10 @@ int32_t BRD_SM_ControlExtGet(uint32_t ctrlId, uint32_t addr,
+@@ -252,6 +279,10 @@ int32_t BRD_SM_ControlExtGet(uint32_t ctrlId, uint32_t addr,
          {
              status = BRD_SM_BbmRtcRead(addr, numRtn, rtn);
          }
@@ -83,7 +98,7 @@ index 40bf502..5bfde92 100755
          else
          {
              status = SM_ERR_NOT_SUPPORTED;
-@@ -358,3 +388,126 @@ void BRD_SM_ControlHandler(uint8_t status, uint8_t val)
+@@ -412,3 +443,126 @@ void BRD_SM_ControlHandler(uint8_t status, uint8_t val)
      }
  }
  
@@ -211,10 +226,10 @@ index 40bf502..5bfde92 100755
 +    return status;
 +}
 diff --git a/boards/cargt00414/sm/brd_sm_control.h b/boards/cargt00414/sm/brd_sm_control.h
-index 30ad8e6..7e95f76 100755
+index ed83952..0900e10 100755
 --- a/boards/cargt00414/sm/brd_sm_control.h
 +++ b/boards/cargt00414/sm/brd_sm_control.h
-@@ -67,7 +67,7 @@
+@@ -68,7 +68,7 @@
  /** @} */
  
  /*! Number of board controls */
@@ -223,7 +238,7 @@ index 30ad8e6..7e95f76 100755
  
  /*! Total number of controls */
  #define SM_NUM_CTRL  (DEV_SM_NUM_CTRL + BRD_SM_NUM_CTRL)
-@@ -84,6 +84,7 @@
+@@ -85,6 +85,7 @@
  #define BRD_SM_CTRL_TEST        (DEV_SM_NUM_CTRL + 5U)  /*!< Test */
  #define BRD_SM_CTRL_PCA2131     (DEV_SM_NUM_CTRL + 6U)  /*!< PCA2131 raw access */
  #define BRD_SM_CTRL_TEST_A      (DEV_SM_NUM_CTRL + 7U)  /*!< Test action */
