@@ -1,4 +1,4 @@
-SRCBRANCH = "lf-6.18.20_2.0.0"
+SRCBRANCH = "lf-6.18.37_2.1.0"
 SRCREV = "${AUTOREV}"
 
 # - Silence moal's driver-debug logging (verbose scan/state messages on the

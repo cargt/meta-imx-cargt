@@ -1,4 +1,4 @@
-From e3e5a4497b8ac99e495c8a3211c6721fa036623d Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Tim Carney <tim.carney@cargt.com>
 Date: Thu, 19 Feb 2026 16:47:46 -0600
 Subject: [PATCH] Add Cargt EEPROM support for LPDDR4 timing configuration on
@@ -6,19 +6,20 @@ Subject: [PATCH] Add Cargt EEPROM support for LPDDR4 timing configuration on
 
 Upstream-Status: Inappropriate [Cargt board specific]
 ---
-
- board/cargt/common/cargt_eeprom.c            |    9 ++++-
- board/cargt/common/cargt_eeprom.h            |   13 +++++--
- board/cargt/imx8mp_00377/Kconfig             |   23 ++++++++++++
- board/cargt/imx8mp_00377/Makefile            |   10 +++++
- board/cargt/imx8mp_00377/lpddr4_timing_ndm.c |   20 +++++-----
- board/cargt/imx8mp_00377/spl.c               |   52 ++++++++++++++++++++++++++
- board/cargt/imx93_00324/Makefile             |    2 +
- board/cargt/imx93_00324/spl-cargt.c          |    2 +
- board/cargt/imx93_00363/Makefile             |    2 +
- board/cargt/imx93_00363/spl-cargt.c          |    2 +
- include/configs/imx8mp_00377.h               |    6 +++
+ .../common/{imx9_eeprom.c => cargt_eeprom.c}  |  9 +++-
+ .../common/{imx9_eeprom.h => cargt_eeprom.h}  | 13 +++--
+ board/cargt/imx8mp_00377/Kconfig              | 23 ++++++++
+ board/cargt/imx8mp_00377/Makefile             | 10 ++++
+ board/cargt/imx8mp_00377/lpddr4_timing_ndm.c  | 20 +++----
+ board/cargt/imx8mp_00377/spl.c                | 52 ++++++++++++++++++-
+ board/cargt/imx93_00324/Makefile              |  2 +-
+ board/cargt/imx93_00324/spl-cargt.c           |  2 +-
+ board/cargt/imx93_00363/Makefile              |  2 +-
+ board/cargt/imx93_00363/spl-cargt.c           |  2 +-
+ include/configs/imx8mp_00377.h                |  6 +++
  11 files changed, 121 insertions(+), 20 deletions(-)
+ rename board/cargt/common/{imx9_eeprom.c => cargt_eeprom.c} (96%)
+ rename board/cargt/common/{imx9_eeprom.h => cargt_eeprom.h} (90%)
 
 diff --git a/board/cargt/common/imx9_eeprom.c b/board/cargt/common/cargt_eeprom.c
 similarity index 96%
@@ -236,10 +237,10 @@ index e17a412da3e..2de3513bd4d 100644
  	.ddrc_cfg_num = ARRAY_SIZE(ddr_ddrc_cfg),
  	.ddrphy_cfg = ddr_ddrphy_cfg,
 diff --git a/board/cargt/imx8mp_00377/spl.c b/board/cargt/imx8mp_00377/spl.c
-index 95015d51643..b089d8d539c 100644
+index 1b61dfd765d..35c2b2bf05d 100644
 --- a/board/cargt/imx8mp_00377/spl.c
 +++ b/board/cargt/imx8mp_00377/spl.c
-@@ -28,9 +28,12 @@
+@@ -27,9 +27,12 @@
  #include <mmc.h>
  #include <asm/arch/ddr.h>
  #include <asm/sections.h>
@@ -252,7 +253,7 @@ index 95015d51643..b089d8d539c 100644
  int spl_board_boot_device(enum boot_device boot_dev_spl)
  {
  #ifdef CONFIG_SPL_BOOTROM_SUPPORT
-@@ -57,15 +60,62 @@ int spl_board_boot_device(enum boot_device boot_dev_spl)
+@@ -56,15 +59,62 @@ int spl_board_boot_device(enum boot_device boot_dev_spl)
  #endif
  }
  
@@ -330,7 +331,7 @@ index aae79ef3108..a1ddfe0da91 100644
  ifdef CONFIG_SPL_BUILD
  obj-y += spl-cargt.o
 diff --git a/board/cargt/imx93_00324/spl-cargt.c b/board/cargt/imx93_00324/spl-cargt.c
-index 4f7c0b433d0..a379b019fe5 100644
+index d4f9fb02feb..eeb36e31d47 100644
 --- a/board/cargt/imx93_00324/spl-cargt.c
 +++ b/board/cargt/imx93_00324/spl-cargt.c
 @@ -35,7 +35,7 @@
@@ -356,7 +357,7 @@ index e28f86189d3..9076a82f8eb 100644
  ifdef CONFIG_SPL_BUILD
  obj-y += spl-cargt.o
 diff --git a/board/cargt/imx93_00363/spl-cargt.c b/board/cargt/imx93_00363/spl-cargt.c
-index 1dc174c20d6..10acc192adb 100644
+index adcc4d1ce51..e40da13e2b3 100644
 --- a/board/cargt/imx93_00363/spl-cargt.c
 +++ b/board/cargt/imx93_00363/spl-cargt.c
 @@ -35,7 +35,7 @@
@@ -369,7 +370,7 @@ index 1dc174c20d6..10acc192adb 100644
  /* Not defined in u-boot's power/pca9450.h; PCA9450_REG_PWRCTRL[5] per datasheet */
  #define PCA9450_REG_PWRCTRL_TOFF_DEB 0x20
 diff --git a/include/configs/imx8mp_00377.h b/include/configs/imx8mp_00377.h
-index 7d5109524c3..cba05930f24 100644
+index a2ec96f79f6..5e2206da680 100644
 --- a/include/configs/imx8mp_00377.h
 +++ b/include/configs/imx8mp_00377.h
 @@ -169,6 +169,12 @@

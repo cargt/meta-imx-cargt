@@ -16,9 +16,15 @@ out each write cycle.
 
 Upstream-Status: Inappropriate [Cargt board specific]
 ---
-diff -Nru a/board/cargt/imx95_00414/Makefile b/board/cargt/imx95_00414/Makefile
---- a/board/cargt/imx95_00414/Makefile	2026-10-09 15:39:34.056790632 -0500
-+++ b/board/cargt/imx95_00414/Makefile	2026-10-09 15:39:34.066790899 -0500
+ board/cargt/imx95_00414/Makefile        |   4 +
+ board/cargt/imx95_00414/sm_eeprom_i2c.c | 243 ++++++++++++++++++++++++
+ 2 files changed, 247 insertions(+)
+ create mode 100644 board/cargt/imx95_00414/sm_eeprom_i2c.c
+
+diff --git a/board/cargt/imx95_00414/Makefile b/board/cargt/imx95_00414/Makefile
+index 200141cbd2f..ef1b5864fa6 100644
+--- a/board/cargt/imx95_00414/Makefile
++++ b/board/cargt/imx95_00414/Makefile
 @@ -6,6 +6,10 @@
  
  obj-y += imx95_00414.o
@@ -30,9 +36,11 @@ diff -Nru a/board/cargt/imx95_00414/Makefile b/board/cargt/imx95_00414/Makefile
  ifdef CONFIG_SPL_BUILD
  obj-y += spl.o
  endif
-diff -Nru a/board/cargt/imx95_00414/sm_eeprom_i2c.c b/board/cargt/imx95_00414/sm_eeprom_i2c.c
---- a/board/cargt/imx95_00414/sm_eeprom_i2c.c	1969-12-31 18:00:00.000000000 -0600
-+++ b/board/cargt/imx95_00414/sm_eeprom_i2c.c	2026-10-09 15:39:34.057790658 -0500
+diff --git a/board/cargt/imx95_00414/sm_eeprom_i2c.c b/board/cargt/imx95_00414/sm_eeprom_i2c.c
+new file mode 100644
+index 00000000000..06edfef5bd8
+--- /dev/null
++++ b/board/cargt/imx95_00414/sm_eeprom_i2c.c
 @@ -0,0 +1,243 @@
 +// SPDX-License-Identifier: GPL-2.0+
 +/*
@@ -277,3 +285,6 @@ diff -Nru a/board/cargt/imx95_00414/sm_eeprom_i2c.c b/board/cargt/imx95_00414/sm
 +	.ops		= &sm_eeprom_i2c_ops,
 +	.priv_auto	= sizeof(struct sm_eeprom_i2c_priv),
 +};
+-- 
+2.34.1
+

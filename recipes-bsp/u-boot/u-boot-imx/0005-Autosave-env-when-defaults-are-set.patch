@@ -1,4 +1,4 @@
-From 62b7558fd4fe860372243949bc04f2a4498a5a07 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Tim Carney <tim.carney@cargt.com>
 Date: Tue, 30 Sep 2025 08:39:22 -0500
 Subject: [PATCH] Autosave env when defaults are set.
@@ -28,23 +28,31 @@ WIP: Update settings for proper UART in U-Boot for 00377.
 WIP: Fix dtb specification for U-Boot for 00377.
 Upstream-Status: Inappropriate [Cargt board specific]
 ---
-
- arch/arm/mach-imx/imx8m/Kconfig                  |   12 
- board/cargt/imx8mp_00377/Kconfig                 |   15 
- board/cargt/imx8mp_00377/MAINTAINERS             |    6 
- board/cargt/imx8mp_00377/Makefile                |   16 
- board/cargt/imx8mp_00377/imx8mp_00377.c          |  498 ++++
- board/cargt/imx8mp_00377/imximage-8mp-lpddr4.cfg |    9 
- board/cargt/imx8mp_00377/lpddr4_timing.c         | 2484 ++++++++++++++++++++++
- board/cargt/imx8mp_00377/lpddr4_timing_ndm.c     | 2484 ++++++++++++++++++++++
- board/cargt/imx8mp_00377/spl.c                   |  199 ++
- board/cargt/imx93_00363/Kconfig                  |    9 
- env/common.c                                     |    2 
- include/configs/imx8mp_00377.h                   |  178 ++
+ arch/arm/mach-imx/imx8m/Kconfig               |   12 +-
+ board/cargt/imx8mp_00377/Kconfig              |   15 +
+ board/cargt/imx8mp_00377/MAINTAINERS          |    6 +
+ board/cargt/imx8mp_00377/Makefile             |   16 +
+ board/cargt/imx8mp_00377/imx8mp_00377.c       |  498 ++++
+ .../imx8mp_00377/imximage-8mp-lpddr4.cfg      |    9 +
+ board/cargt/imx8mp_00377/lpddr4_timing.c      | 2484 +++++++++++++++++
+ board/cargt/imx8mp_00377/lpddr4_timing_ndm.c  | 2484 +++++++++++++++++
+ board/cargt/imx8mp_00377/spl.c                |  199 ++
+ board/cargt/imx93_00363/Kconfig               |    9 +-
+ env/common.c                                  |    2 +
+ include/configs/imx8mp_00377.h                |  178 ++
  12 files changed, 5907 insertions(+), 5 deletions(-)
+ create mode 100644 board/cargt/imx8mp_00377/Kconfig
+ create mode 100644 board/cargt/imx8mp_00377/MAINTAINERS
+ create mode 100644 board/cargt/imx8mp_00377/Makefile
+ create mode 100644 board/cargt/imx8mp_00377/imx8mp_00377.c
+ create mode 100644 board/cargt/imx8mp_00377/imximage-8mp-lpddr4.cfg
+ create mode 100644 board/cargt/imx8mp_00377/lpddr4_timing.c
+ create mode 100644 board/cargt/imx8mp_00377/lpddr4_timing_ndm.c
+ create mode 100644 board/cargt/imx8mp_00377/spl.c
+ create mode 100644 include/configs/imx8mp_00377.h
 
 diff --git a/arch/arm/mach-imx/imx8m/Kconfig b/arch/arm/mach-imx/imx8m/Kconfig
-index 1f9f1eafb0b..73e9a75153c 100644
+index 5d86ee22d12..e8c45e7a82f 100644
 --- a/arch/arm/mach-imx/imx8m/Kconfig
 +++ b/arch/arm/mach-imx/imx8m/Kconfig
 @@ -419,6 +419,16 @@ config TARGET_IMX8MP_NAVQP
@@ -128,7 +136,7 @@ index 00000000000..cc4d917800e
 +endif
 diff --git a/board/cargt/imx8mp_00377/imx8mp_00377.c b/board/cargt/imx8mp_00377/imx8mp_00377.c
 new file mode 100644
-index 00000000000..58f6d43c82a
+index 00000000000..e145894aa49
 --- /dev/null
 +++ b/board/cargt/imx8mp_00377/imx8mp_00377.c
 @@ -0,0 +1,498 @@
@@ -5627,7 +5635,7 @@ index 00000000000..e17a412da3e
 +};
 diff --git a/board/cargt/imx8mp_00377/spl.c b/board/cargt/imx8mp_00377/spl.c
 new file mode 100644
-index 00000000000..4dcb80517bf
+index 00000000000..0cd2fd8a506
 --- /dev/null
 +++ b/board/cargt/imx8mp_00377/spl.c
 @@ -0,0 +1,199 @@
@@ -5850,10 +5858,10 @@ index 88ff04bcee3..9cb9f1467c8 100644
  
  endif
 diff --git a/env/common.c b/env/common.c
-index 1111111..2222222 100644
+index b2adbe93dbe..7c6185b74fa 100644
 --- a/env/common.c
 +++ b/env/common.c
-@@ -413,6 +413,8 @@ void env_set_default(const char *s, int
+@@ -413,6 +413,8 @@ void env_set_default(const char *s, int flags)
  	/* This has to be done after GD_FLG_ENV_READY is set */
  	if (env_update_fdt_addr_from_bloblist())
  		pr_err("Failed to set fdt_addr to point at DTB\n");
@@ -5864,7 +5872,7 @@ index 1111111..2222222 100644
  /* [re]set individual variables to their value in the default environment */
 diff --git a/include/configs/imx8mp_00377.h b/include/configs/imx8mp_00377.h
 new file mode 100644
-index 00000000000..da00825398f
+index 00000000000..0445fcf1952
 --- /dev/null
 +++ b/include/configs/imx8mp_00377.h
 @@ -0,0 +1,178 @@
@@ -6046,3 +6054,6 @@ index 00000000000..da00825398f
 +#endif
 +
 +#endif
+-- 
+2.34.1
+

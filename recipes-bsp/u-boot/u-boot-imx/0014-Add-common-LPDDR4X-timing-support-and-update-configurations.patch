@@ -1,4 +1,4 @@
-From a1d80b25094171a9f7113f7090b282b8baa9cb90 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Tim Carney <tim.carney@cargt.com>
 Date: Tue, 12 May 2026 14:53:21 -0500
 Subject: [PATCH] Add common LPDDR4X timing support and update configurations
@@ -8,31 +8,40 @@ Subject: [PATCH] Add common LPDDR4X timing support and update configurations
 - Modified the default timing configurations in the defconfig files for various board versions to use the new 3200 MT/s and 3733 MT/s timing definitions.
 Upstream-Status: Inappropriate [Cargt board specific]
 ---
-
- board/cargt/imx93_00324/Kconfig                    |    2 
- board/cargt/imx93_00324/Makefile                   |    2 
- .../imx93_00324/cargt_lpddr4x_1gbyte_timing.c      |    2 
- .../imx93_00324/cargt_lpddr4x_2gbyte_timing.c      |    2 
- board/cargt/imx93_00324/spl-cargt.c                |   20 
- board/cargt/imx93_00359/Kconfig                    |    2 
- board/cargt/imx93_00359/Makefile                   |    2 
- .../imx93_00359/cargt_lpddr4x_1gbyte_timing.c      |    2 
- .../imx93_00359/cargt_lpddr4x_2gbyte_timing.c      |    2 
- board/cargt/imx93_00359/spl-cargt.c                |   20 
- board/cargt/imx93_00363/Kconfig                    |    2 
- board/cargt/imx93_00363/Makefile                   |    5 
- .../cargt_lpddr4x_1gbyte_3200mts_timing.c          | 1023 ++++++++++++++++++++
- .../cargt_lpddr4x_1gbyte_3733mts_timing.c          | 1003 +++++---------------
- .../cargt_lpddr4x_2gbyte_3200mts_timing.c          | 1023 ++++++++++++++++++++
- .../cargt_lpddr4x_2gbyte_3733mts_timing.c          | 1027 --------------------
- .../cargt/imx93_00363/cargt_lpddr4x_3200mts_csr.c  |  119 ++
- .../cargt/imx93_00363/cargt_lpddr4x_3200mts_csr.h  |   11 
- .../cargt/imx93_00363/cargt_lpddr4x_3733mts_csr.c  |  119 ++
- .../cargt/imx93_00363/cargt_lpddr4x_3733mts_csr.h  |   11 
- board/cargt/imx93_00363/cargt_lpddr4x_common.c     |  993 +++++++++++++++++++
- board/cargt/imx93_00363/cargt_lpddr4x_common.h     |   16 
- board/cargt/imx93_00363/spl-cargt.c                |  113 ++
+ board/cargt/imx93_00324/Kconfig               |    2 +-
+ board/cargt/imx93_00324/Makefile              |    2 +-
+ .../imx93_00324/cargt_lpddr4x_1gbyte_timing.c |    2 +-
+ .../imx93_00324/cargt_lpddr4x_2gbyte_timing.c |    2 +-
+ board/cargt/imx93_00324/spl-cargt.c           |   20 +-
+ board/cargt/imx93_00359/Kconfig               |    2 +-
+ board/cargt/imx93_00359/Makefile              |    2 +-
+ .../imx93_00359/cargt_lpddr4x_1gbyte_timing.c |    2 +-
+ .../imx93_00359/cargt_lpddr4x_2gbyte_timing.c |    2 +-
+ board/cargt/imx93_00359/spl-cargt.c           |   20 +-
+ board/cargt/imx93_00363/Kconfig               |    2 +-
+ board/cargt/imx93_00363/Makefile              |    5 +-
+ .../cargt_lpddr4x_1gbyte_3200mts_timing.c     | 1023 ++++++++++++++++
+ ... => cargt_lpddr4x_1gbyte_3733mts_timing.c} | 1003 ++++------------
+ .../cargt_lpddr4x_2gbyte_3200mts_timing.c     | 1023 ++++++++++++++++
+ ... => cargt_lpddr4x_2gbyte_3733mts_timing.c} | 1027 +----------------
+ .../imx93_00363/cargt_lpddr4x_3200mts_csr.c   |  119 ++
+ .../imx93_00363/cargt_lpddr4x_3200mts_csr.h   |   11 +
+ .../imx93_00363/cargt_lpddr4x_3733mts_csr.c   |  119 ++
+ .../imx93_00363/cargt_lpddr4x_3733mts_csr.h   |   11 +
+ .../cargt/imx93_00363/cargt_lpddr4x_common.c  |  993 ++++++++++++++++
+ .../cargt/imx93_00363/cargt_lpddr4x_common.h  |   16 +
+ board/cargt/imx93_00363/spl-cargt.c           |  113 +-
  23 files changed, 3698 insertions(+), 1823 deletions(-)
+ create mode 100644 board/cargt/imx93_00363/cargt_lpddr4x_1gbyte_3200mts_timing.c
+ rename board/cargt/imx93_00363/{cargt_lpddr4x_1gbyte_timing.c => cargt_lpddr4x_1gbyte_3733mts_timing.c} (52%)
+ create mode 100644 board/cargt/imx93_00363/cargt_lpddr4x_2gbyte_3200mts_timing.c
+ rename board/cargt/imx93_00363/{cargt_lpddr4x_2gbyte_timing.c => cargt_lpddr4x_2gbyte_3733mts_timing.c} (51%)
+ create mode 100644 board/cargt/imx93_00363/cargt_lpddr4x_3200mts_csr.c
+ create mode 100644 board/cargt/imx93_00363/cargt_lpddr4x_3200mts_csr.h
+ create mode 100644 board/cargt/imx93_00363/cargt_lpddr4x_3733mts_csr.c
+ create mode 100644 board/cargt/imx93_00363/cargt_lpddr4x_3733mts_csr.h
+ create mode 100644 board/cargt/imx93_00363/cargt_lpddr4x_common.c
+ create mode 100644 board/cargt/imx93_00363/cargt_lpddr4x_common.h
 
 diff --git a/board/cargt/imx93_00324/Kconfig b/board/cargt/imx93_00324/Kconfig
 index 7a58dc139f0..85dbeab18b9 100644
@@ -88,10 +97,10 @@ index 5ef00cb7469..b0ad9441675 100644
      .ddrc_cfg_num = ARRAY_SIZE(ddr_ddrc_cfg),
      .ddrphy_cfg = ddr_ddrphy_cfg,
 diff --git a/board/cargt/imx93_00324/spl-cargt.c b/board/cargt/imx93_00324/spl-cargt.c
-index a379b019fe5..3e1596b7d09 100644
+index eeb36e31d47..dd7ee26b916 100644
 --- a/board/cargt/imx93_00324/spl-cargt.c
 +++ b/board/cargt/imx93_00324/spl-cargt.c
-@@ -74,8 +74,8 @@ void spl_board_init(void)
+@@ -76,8 +76,8 @@ void spl_board_init(void)
  }
  
  extern struct dram_timing_info dram_timing_1866mts;
@@ -102,7 +111,7 @@ index a379b019fe5..3e1596b7d09 100644
  void spl_dram_init(void)
  {
  	struct dram_timing_info *ptiming = &dram_timing;
-@@ -100,16 +100,16 @@ void spl_dram_init(void)
+@@ -102,16 +102,16 @@ void spl_dram_init(void)
  	switch(dram_size_mbytes)
  	{
  		case 2048:
@@ -122,7 +131,7 @@ index a379b019fe5..3e1596b7d09 100644
  			printf("\tLoading timing for Cargt 1Gbyte LPDDR4x\r\n");
  			break;
  	}
-@@ -179,13 +179,13 @@ BANKS ARE WRONG IN SPL becuase u-boot doesn't use proper alias!
+@@ -181,13 +181,13 @@ BANKS ARE WRONG IN SPL becuase u-boot doesn't use proper alias!
  	switch(board_id)
  	{
  		case 0x0f:
@@ -138,7 +147,7 @@ index a379b019fe5..3e1596b7d09 100644
  		printf("\tLoading timing for Cargt 1Gbyte LPDDR4x\r\n");
  		break;
  	}
-@@ -198,14 +198,14 @@ static char *cargt_lpddr4t_timing_string = "default";
+@@ -200,14 +200,14 @@ static char *cargt_lpddr4t_timing_string = "default";
  #endif
  	printf("\r\nSetting LPDDR4 timing (%s) \r\n", cargt_lpddr4t_timing_string);
  
@@ -210,10 +219,10 @@ index 5ef00cb7469..b0ad9441675 100644
      .ddrc_cfg_num = ARRAY_SIZE(ddr_ddrc_cfg),
      .ddrphy_cfg = ddr_ddrphy_cfg,
 diff --git a/board/cargt/imx93_00359/spl-cargt.c b/board/cargt/imx93_00359/spl-cargt.c
-index 79c3760aa56..bd09a6cc4f4 100644
+index a0c40b7052a..04d204b8a94 100644
 --- a/board/cargt/imx93_00359/spl-cargt.c
 +++ b/board/cargt/imx93_00359/spl-cargt.c
-@@ -74,8 +74,8 @@ void spl_board_init(void)
+@@ -76,8 +76,8 @@ void spl_board_init(void)
  }
  
  extern struct dram_timing_info dram_timing_1866mts;
@@ -224,7 +233,7 @@ index 79c3760aa56..bd09a6cc4f4 100644
  void spl_dram_init(void)
  {
  	struct dram_timing_info *ptiming = &dram_timing;
-@@ -100,16 +100,16 @@ void spl_dram_init(void)
+@@ -102,16 +102,16 @@ void spl_dram_init(void)
  	switch(dram_size_mbytes)
  	{
  		case 2048:
@@ -244,7 +253,7 @@ index 79c3760aa56..bd09a6cc4f4 100644
  			printf("\tLoading timing for Cargt 1Gbyte LPDDR4x\r\n");
  			break;
  	}
-@@ -179,13 +179,13 @@ BANKS ARE WRONG IN SPL becuase u-boot doesn't use proper alias!
+@@ -181,13 +181,13 @@ BANKS ARE WRONG IN SPL becuase u-boot doesn't use proper alias!
  	switch(board_id)
  	{
  		case 0x0f:
@@ -260,7 +269,7 @@ index 79c3760aa56..bd09a6cc4f4 100644
  		printf("\tLoading timing for Cargt 1Gbyte LPDDR4x\r\n");
  		break;
  	}
-@@ -198,14 +198,14 @@ static char *cargt_lpddr4t_timing_string = "default";
+@@ -200,14 +200,14 @@ static char *cargt_lpddr4t_timing_string = "default";
  #endif
  	printf("\r\nSetting LPDDR4 timing (%s) \r\n", cargt_lpddr4t_timing_string);
  
@@ -5981,9 +5990,10 @@ index 00000000000..6b5450182f7
 +
 +#endif /* CARGT_LPDDR4X_COMMON_H */
 diff --git a/board/cargt/imx93_00363/spl-cargt.c b/board/cargt/imx93_00363/spl-cargt.c
+index e40da13e2b3..631db45115d 100644
 --- a/board/cargt/imx93_00363/spl-cargt.c
 +++ b/board/cargt/imx93_00363/spl-cargt.c
-@@ -74,11 +74,13 @@ void spl_board_init(void)
+@@ -76,11 +76,13 @@ void spl_board_init(void)
  }
  
  extern struct dram_timing_info dram_timing_1866mts;
@@ -6000,7 +6010,7 @@ diff --git a/board/cargt/imx93_00363/spl-cargt.c b/board/cargt/imx93_00363/spl-c
  	struct gpio_desc desc[4];
  	struct udevice *dev;
  	int ret;
-@@ -89,34 +91,54 @@ void spl_dram_init(void)
+@@ -91,34 +93,54 @@ void spl_dram_init(void)
  
  #if IS_ENABLED(CONFIG_CARGT_IMX93_00363_LPDDR4X_TIMING_BY_EEPROM)
  	uint16_t dram_size_mbytes = 0;
@@ -6070,7 +6080,7 @@ diff --git a/board/cargt/imx93_00363/spl-cargt.c b/board/cargt/imx93_00363/spl-c
  
  /*
  BANKS ARE WRONG IN SPL becuase u-boot doesn't use proper alias!
-@@ -176,17 +198,31 @@ BANKS ARE WRONG IN SPL becuase u-boot doesn't use proper alias!
+@@ -178,17 +200,31 @@ BANKS ARE WRONG IN SPL becuase u-boot doesn't use proper alias!
  
  	printf("Cargt Board ID = 0x%01x\r\n", board_id);
  
@@ -6106,7 +6116,7 @@ diff --git a/board/cargt/imx93_00363/spl-cargt.c b/board/cargt/imx93_00363/spl-c
  		break;
  	}
  #endif /* CONFIG_CARGT_IMX93_00363_LPDDR4X_TIMING_BY_BOARD_ID */
-@@ -196,17 +232,40 @@ static char *cargt_lpddr4t_timing_string = CONFIG_CARGT_IMX93_00363_LPDDR4X_TIMI
+@@ -198,17 +234,40 @@ static char *cargt_lpddr4t_timing_string = CONFIG_CARGT_IMX93_00363_LPDDR4X_TIMI
  #else
  static char *cargt_lpddr4t_timing_string = "default";
  #endif
@@ -6152,3 +6162,6 @@ diff --git a/board/cargt/imx93_00363/spl-cargt.c b/board/cargt/imx93_00363/spl-c
  	}
  #endif /* CONFIG_CARGT_IMX93_00363_LPDDR4X_TIMING_BY_NAME */
  
+-- 
+2.34.1
+

@@ -1,29 +1,36 @@
-From b772be91bf544a8fa98c0ef63b0719ad22f7549c Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Tim Carney <tim.carney@cargt.com>
 Date: Fri, 26 Sep 2025 15:47:04 -0500
 Subject: [PATCH] Add support for Cargt 00324-00326 SODIMM SOM on carrier.
 
 Upstream-Status: Inappropriate [Cargt board specific]
 ---
-
- arch/arm/mach-imx/imx9/Kconfig                     |    7 
- board/cargt/imx93_00324/Kconfig                    |   33 
- board/cargt/imx93_00324/MAINTAINERS                |    6 
- board/cargt/imx93_00324/Makefile                   |   14 
- .../imx93_00324/cargt_lpddr4x_1gbyte_timing.c      | 1544 +++++++++++++++
- .../imx93_00324/cargt_lpddr4x_2gbyte_timing.c      | 2004 ++++++++++++++++++++
- board/cargt/imx93_00324/imx93_00324.c              |  271 +++
- board/cargt/imx93_00324/spl-cargt.c                |  361 ++++
- include/configs/imx93_00324.h                      |  178 ++
+ arch/arm/mach-imx/imx9/Kconfig                |    7 +
+ board/cargt/imx93_00324/Kconfig               |   33 +
+ board/cargt/imx93_00324/MAINTAINERS           |    6 +
+ board/cargt/imx93_00324/Makefile              |   14 +
+ .../imx93_00324/cargt_lpddr4x_1gbyte_timing.c | 1544 +++++++++++++
+ .../imx93_00324/cargt_lpddr4x_2gbyte_timing.c | 2004 +++++++++++++++++
+ board/cargt/imx93_00324/imx93_00324.c         |  271 +++
+ board/cargt/imx93_00324/spl-cargt.c           |  361 +++
+ include/configs/imx93_00324.h                 |  178 ++
  9 files changed, 4418 insertions(+)
+ create mode 100644 board/cargt/imx93_00324/Kconfig
+ create mode 100644 board/cargt/imx93_00324/MAINTAINERS
+ create mode 100644 board/cargt/imx93_00324/Makefile
+ create mode 100644 board/cargt/imx93_00324/cargt_lpddr4x_1gbyte_timing.c
+ create mode 100644 board/cargt/imx93_00324/cargt_lpddr4x_2gbyte_timing.c
+ create mode 100644 board/cargt/imx93_00324/imx93_00324.c
+ create mode 100644 board/cargt/imx93_00324/spl-cargt.c
+ create mode 100644 include/configs/imx93_00324.h
 
 diff --git a/arch/arm/mach-imx/imx9/Kconfig b/arch/arm/mach-imx/imx9/Kconfig
-index fe839f1e271..36001e5ec02 100644
+index d05b7c5572b..473f9f229ae 100644
 --- a/arch/arm/mach-imx/imx9/Kconfig
 +++ b/arch/arm/mach-imx/imx9/Kconfig
-@@ -196,6 +196,12 @@ config TARGET_PHYCORE_IMX93
- 	select OF_BOARD_FIXUP
- 	select OF_BOARD_SETUP
+@@ -236,6 +236,12 @@ config TARGET_IMX937_EVK
+ 	select IMX_SM_LMM
+ 	select IMX_SM_CPU
  
 +config TARGET_IMX93_00324
 +	bool "imx93_00324"
@@ -34,14 +41,13 @@ index fe839f1e271..36001e5ec02 100644
  config TARGET_IMX93_00363
  	bool "imx93_00363"
  	select IMX93
-@@ -292,5 +298,6 @@ source "board/nxp/imx95_frdm/Kconfig"
- source "board/nxp/imx952_evk/Kconfig"
+@@ -357,5 +363,6 @@ source "board/nxp/imx952_evk/Kconfig"
+ source "board/nxp/imx952_frdm/Kconfig"
  source "board/toradex/smarc-imx95/Kconfig"
  source "board/toradex/verdin-imx95/Kconfig"
 +source "board/cargt/imx93_00324/Kconfig"
  source "board/cargt/imx93_00363/Kconfig"
  endif
- 
 diff --git a/board/cargt/imx93_00324/Kconfig b/board/cargt/imx93_00324/Kconfig
 new file mode 100644
 index 00000000000..fdc1f71f3f9
@@ -3676,7 +3682,7 @@ index 00000000000..5ef00cb7469
 +};
 diff --git a/board/cargt/imx93_00324/imx93_00324.c b/board/cargt/imx93_00324/imx93_00324.c
 new file mode 100644
-index 00000000000..c496dd37668
+index 00000000000..a27dc5cdca0
 --- /dev/null
 +++ b/board/cargt/imx93_00324/imx93_00324.c
 @@ -0,0 +1,271 @@
@@ -3953,7 +3959,7 @@ index 00000000000..c496dd37668
 +#endif /*CONFIG_FSL_FASTBOOT*/
 diff --git a/board/cargt/imx93_00324/spl-cargt.c b/board/cargt/imx93_00324/spl-cargt.c
 new file mode 100644
-index 00000000000..85ea365af37
+index 00000000000..39327916011
 --- /dev/null
 +++ b/board/cargt/imx93_00324/spl-cargt.c
 @@ -0,0 +1,361 @@
@@ -4320,7 +4326,7 @@ index 00000000000..85ea365af37
 +#endif
 diff --git a/include/configs/imx93_00324.h b/include/configs/imx93_00324.h
 new file mode 100644
-index 00000000000..8a94cfdfc80
+index 00000000000..2b0fd915146
 --- /dev/null
 +++ b/include/configs/imx93_00324.h
 @@ -0,0 +1,178 @@
@@ -4502,3 +4508,6 @@ index 00000000000..8a94cfdfc80
 +#endif
 +
 +#endif /* __IMX93_00324_H */
+-- 
+2.34.1
+

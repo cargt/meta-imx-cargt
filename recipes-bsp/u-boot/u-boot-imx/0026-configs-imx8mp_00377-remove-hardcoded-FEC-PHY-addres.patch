@@ -1,7 +1,7 @@
-From cf9e2d04a9eeb3f2663d38bdc60b84320577fbdd Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Tim Carney <tim.carney@cargt.com>
 Date: Fri, 24 Jul 2026 11:38:49 -0500
-Subject: [PATCH 2/4] configs: imx8mp_00377: remove hardcoded FEC PHY address
+Subject: [PATCH] configs: imx8mp_00377: remove hardcoded FEC PHY address
  override
 
 CFG_FEC_MXC_PHYADDR was unconditionally forcing PHY address 1
@@ -21,7 +21,7 @@ Upstream-Status: Inappropriate [Cargt board specific]
  1 file changed, 7 insertions(+), 2 deletions(-)
 
 diff --git a/include/configs/imx8mp_00377.h b/include/configs/imx8mp_00377.h
-index cba05930f24..0ede2bbba7d 100644
+index 5e2206da680..97d12731fb5 100644
 --- a/include/configs/imx8mp_00377.h
 +++ b/include/configs/imx8mp_00377.h
 @@ -14,8 +14,13 @@

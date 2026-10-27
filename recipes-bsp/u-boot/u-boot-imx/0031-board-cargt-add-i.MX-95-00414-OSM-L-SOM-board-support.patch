@@ -42,10 +42,10 @@ Upstream-Status: Inappropriate [Cargt board specific]
  create mode 100644 include/configs/imx95_00414.h
 
 diff --git a/arch/arm/mach-imx/imx9/Kconfig b/arch/arm/mach-imx/imx9/Kconfig
-index cafcb0a05f2..6ad19db6fb5 100644
+index 2f7df54958b..47cfa45c572 100644
 --- a/arch/arm/mach-imx/imx9/Kconfig
 +++ b/arch/arm/mach-imx/imx9/Kconfig
-@@ -216,6 +216,12 @@ config TARGET_IMX91_00363
+@@ -256,6 +256,12 @@ config TARGET_IMX91_00363
  	select IMX91
  	select IMX9_LPDDR4X
  
@@ -58,7 +58,7 @@ index cafcb0a05f2..6ad19db6fb5 100644
  config TARGET_IMX95_19X19_EVK
  	bool "imx95_19x19_evk"
  	select IMX95
-@@ -310,5 +316,6 @@ source "board/cargt/imx93_00324/Kconfig"
+@@ -375,5 +381,6 @@ source "board/cargt/imx93_00324/Kconfig"
  source "board/cargt/imx93_00359/Kconfig"
  source "board/cargt/imx93_00363/Kconfig"
  source "board/cargt/imx91_00363/Kconfig"
@@ -268,7 +268,7 @@ index 00000000000..61efc3f6094
 +#endif
 diff --git a/board/cargt/imx95_00414/spl.c b/board/cargt/imx95_00414/spl.c
 new file mode 100644
-index 00000000000..0d1dbd62bfc
+index 00000000000..e52295c7e2e
 --- /dev/null
 +++ b/board/cargt/imx95_00414/spl.c
 @@ -0,0 +1,105 @@

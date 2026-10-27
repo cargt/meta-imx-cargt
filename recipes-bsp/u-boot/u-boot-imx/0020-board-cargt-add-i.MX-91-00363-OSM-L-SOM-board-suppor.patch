@@ -1,44 +1,68 @@
-From 81136d05898d5783421d684c7fbf665683e33b71 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Tim Carney <tim.carney@cargt.com>
 Date: Thu, 28 May 2026 14:00:35 -0500
-Subject: [PATCH 23/23] board: cargt: add i.MX 91 00363 OSM-L SOM board support
+Subject: [PATCH] board: cargt: add i.MX 91 00363 OSM-L SOM board support
 
 Upstream-Status: Inappropriate [Cargt board specific]
 ---
-
- arch/arm/mach-imx/imx9/Kconfig                     |    6 
- board/cargt/imx91_00363/Kconfig                    |   71 +
- board/cargt/imx91_00363/MAINTAINERS                |    7 
- board/cargt/imx91_00363/Makefile                   |   22 
- .../cargt_lpddr4_1gbyte_2400mts_timing.c           |  320 +++
- .../cargt_lpddr4_2gbyte_2400mts_rank2_timing.c     |  320 +++
- .../cargt_lpddr4_2gbyte_2400mts_timing.c           |  320 +++
- .../cargt_lpddr4_512mb_1600mts_timing.c            | 1854 ++++++++++++++++++
- .../cargt_lpddr4_512mb_2400mts_caodt120_timing.c   |  320 +++
- .../cargt_lpddr4_512mb_2400mts_timing.c            |  320 +++
- board/cargt/imx91_00363/cargt_lpddr4_common.c      |  990 ++++++++++
- board/cargt/imx91_00363/cargt_lpddr4_common.h      |   16 
- .../cargt/imx91_00363/cargt_lpddr4_timing_shared.c |  709 +++++++
- .../cargt/imx91_00363/cargt_lpddr4_timing_shared.h |   20 
- .../lpddr4_1gbyte_2400_rank1_generated.c           | 2006 ++++++++++++++++++++
- .../lpddr4_2gbyte_2400_rank1_generated.c           | 2006 ++++++++++++++++++++
- .../lpddr4_2gbyte_2400_rank2_generated.c           | 2006 ++++++++++++++++++++
- .../lpddr4_512mbyte_1600_rank1_generated.c         | 2006 ++++++++++++++++++++
- .../lpddr4_512mbyte_2400_rank1_generated.c         | 2006 ++++++++++++++++++++
- board/cargt/imx91_00363/imx91_00363.c              |  108 +
- board/cargt/imx91_00363/spl-cargt.c                |  258 +++
- board/cargt/imx9x_00363_common/Makefile            |    7 
- board/cargt/imx9x_00363_common/imx9x_00363_board.h |   37 
- board/cargt/imx9x_00363_common/imx9x_00363_pmic.c  |   80 +
- board/cargt/imx9x_00363_common/imx9x_00363_pmic.h  |   29 
- include/configs/imx91_00363.h                      |  161 ++
+ arch/arm/mach-imx/imx9/Kconfig                |    6 +
+ board/cargt/imx91_00363/Kconfig               |   71 +
+ board/cargt/imx91_00363/MAINTAINERS           |    7 +
+ board/cargt/imx91_00363/Makefile              |   22 +
+ .../cargt_lpddr4_1gbyte_2400mts_timing.c      |  320 +++
+ ...cargt_lpddr4_2gbyte_2400mts_rank2_timing.c |  320 +++
+ .../cargt_lpddr4_2gbyte_2400mts_timing.c      |  320 +++
+ .../cargt_lpddr4_512mb_1600mts_timing.c       | 1854 +++++++++++++++
+ ...rgt_lpddr4_512mb_2400mts_caodt120_timing.c |  320 +++
+ .../cargt_lpddr4_512mb_2400mts_timing.c       |  320 +++
+ board/cargt/imx91_00363/cargt_lpddr4_common.c |  990 ++++++++
+ board/cargt/imx91_00363/cargt_lpddr4_common.h |   16 +
+ .../imx91_00363/cargt_lpddr4_timing_shared.c  |  709 ++++++
+ .../imx91_00363/cargt_lpddr4_timing_shared.h  |   20 +
+ .../lpddr4_1gbyte_2400_rank1_generated.c      | 2006 +++++++++++++++++
+ .../lpddr4_2gbyte_2400_rank1_generated.c      | 2006 +++++++++++++++++
+ .../lpddr4_2gbyte_2400_rank2_generated.c      | 2006 +++++++++++++++++
+ .../lpddr4_512mbyte_1600_rank1_generated.c    | 2006 +++++++++++++++++
+ .../lpddr4_512mbyte_2400_rank1_generated.c    | 2006 +++++++++++++++++
+ board/cargt/imx91_00363/imx91_00363.c         |  108 +
+ board/cargt/imx91_00363/spl-cargt.c           |  258 +++
+ board/cargt/imx9x_00363_common/Makefile       |    7 +
+ .../imx9x_00363_common/imx9x_00363_board.h    |   37 +
+ .../imx9x_00363_common/imx9x_00363_pmic.c     |   80 +
+ .../imx9x_00363_common/imx9x_00363_pmic.h     |   29 +
+ include/configs/imx91_00363.h                 |  161 ++
  26 files changed, 16005 insertions(+)
+ create mode 100644 board/cargt/imx91_00363/Kconfig
+ create mode 100644 board/cargt/imx91_00363/MAINTAINERS
+ create mode 100644 board/cargt/imx91_00363/Makefile
+ create mode 100644 board/cargt/imx91_00363/cargt_lpddr4_1gbyte_2400mts_timing.c
+ create mode 100644 board/cargt/imx91_00363/cargt_lpddr4_2gbyte_2400mts_rank2_timing.c
+ create mode 100644 board/cargt/imx91_00363/cargt_lpddr4_2gbyte_2400mts_timing.c
+ create mode 100644 board/cargt/imx91_00363/cargt_lpddr4_512mb_1600mts_timing.c
+ create mode 100644 board/cargt/imx91_00363/cargt_lpddr4_512mb_2400mts_caodt120_timing.c
+ create mode 100644 board/cargt/imx91_00363/cargt_lpddr4_512mb_2400mts_timing.c
+ create mode 100644 board/cargt/imx91_00363/cargt_lpddr4_common.c
+ create mode 100644 board/cargt/imx91_00363/cargt_lpddr4_common.h
+ create mode 100644 board/cargt/imx91_00363/cargt_lpddr4_timing_shared.c
+ create mode 100644 board/cargt/imx91_00363/cargt_lpddr4_timing_shared.h
+ create mode 100644 board/cargt/imx91_00363/generated_timings_for_reference/lpddr4_1gbyte_2400_rank1_generated.c
+ create mode 100644 board/cargt/imx91_00363/generated_timings_for_reference/lpddr4_2gbyte_2400_rank1_generated.c
+ create mode 100644 board/cargt/imx91_00363/generated_timings_for_reference/lpddr4_2gbyte_2400_rank2_generated.c
+ create mode 100644 board/cargt/imx91_00363/generated_timings_for_reference/lpddr4_512mbyte_1600_rank1_generated.c
+ create mode 100644 board/cargt/imx91_00363/generated_timings_for_reference/lpddr4_512mbyte_2400_rank1_generated.c
+ create mode 100644 board/cargt/imx91_00363/imx91_00363.c
+ create mode 100644 board/cargt/imx91_00363/spl-cargt.c
+ create mode 100644 board/cargt/imx9x_00363_common/Makefile
+ create mode 100644 board/cargt/imx9x_00363_common/imx9x_00363_board.h
+ create mode 100644 board/cargt/imx9x_00363_common/imx9x_00363_pmic.c
+ create mode 100644 board/cargt/imx9x_00363_common/imx9x_00363_pmic.h
+ create mode 100644 include/configs/imx91_00363.h
 
 diff --git a/arch/arm/mach-imx/imx9/Kconfig b/arch/arm/mach-imx/imx9/Kconfig
-index 1111111..2222222 100644
+index 63513c2ddf5..2f7df54958b 100644
 --- a/arch/arm/mach-imx/imx9/Kconfig
 +++ b/arch/arm/mach-imx/imx9/Kconfig
-@@ -211,6 +211,11 @@ config TARGET_IMX93_00363
+@@ -251,6 +251,11 @@ config TARGET_IMX93_00363
  	select IMX93
  	select IMX9_LPDDR4X
  
@@ -50,7 +74,7 @@ index 1111111..2222222 100644
  config TARGET_IMX95_19X19_EVK
  	bool "imx95_19x19_evk"
  	select IMX95
-@@ -304,5 +309,6 @@ source "board/toradex/verdin-imx95/Kconf
+@@ -369,5 +374,6 @@ source "board/toradex/verdin-imx95/Kconfig"
  source "board/cargt/imx93_00324/Kconfig"
  source "board/cargt/imx93_00359/Kconfig"
  source "board/cargt/imx93_00363/Kconfig"
@@ -15486,7 +15510,7 @@ index 00000000000..ae64cd6e262
 +
 diff --git a/board/cargt/imx91_00363/imx91_00363.c b/board/cargt/imx91_00363/imx91_00363.c
 new file mode 100644
-index 00000000000..f2c83ecf8d1
+index 00000000000..b5e450fed5e
 --- /dev/null
 +++ b/board/cargt/imx91_00363/imx91_00363.c
 @@ -0,0 +1,108 @@
@@ -15600,7 +15624,7 @@ index 00000000000..f2c83ecf8d1
 +#endif /*CONFIG_FSL_FASTBOOT*/
 diff --git a/board/cargt/imx91_00363/spl-cargt.c b/board/cargt/imx91_00363/spl-cargt.c
 new file mode 100644
-index 00000000000..274e384ca7d
+index 00000000000..eb780d34f36
 --- /dev/null
 +++ b/board/cargt/imx91_00363/spl-cargt.c
 @@ -0,0 +1,258 @@
@@ -15920,7 +15944,7 @@ index 00000000000..db4c0360a78
 +#endif /* IMX9X_00363_BOARD_H */
 diff --git a/board/cargt/imx9x_00363_common/imx9x_00363_pmic.c b/board/cargt/imx9x_00363_common/imx9x_00363_pmic.c
 new file mode 100644
-index 00000000000..efdf23b4e8d
+index 00000000000..1cf86ad1723
 --- /dev/null
 +++ b/board/cargt/imx9x_00363_common/imx9x_00363_pmic.c
 @@ -0,0 +1,80 @@
@@ -16041,7 +16065,7 @@ index 00000000000..956ce753402
 +#endif /* IMX9X_00363_PMIC_H */
 diff --git a/include/configs/imx91_00363.h b/include/configs/imx91_00363.h
 new file mode 100644
-index 00000000000..c63d61fc627
+index 00000000000..60164753e26
 --- /dev/null
 +++ b/include/configs/imx91_00363.h
 @@ -0,0 +1,161 @@

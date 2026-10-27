@@ -1,7 +1,7 @@
-From 1d3b18e8cfbf555782d273a857ce2d615b67dd82 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Tim Carney <tim.carney@cargt.com>
 Date: Fri, 24 Jul 2026 11:39:19 -0500
-Subject: [PATCH 3/4] board: cargt: common: add EEPROM dram_rank write/repair
+Subject: [PATCH] board: cargt: common: add EEPROM dram_rank write/repair
  support
 
 Adds cargt_eeprom_write_dram_rank() and a "cargt_eeprom" U-Boot

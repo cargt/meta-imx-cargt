@@ -1,4 +1,4 @@
-From 3a9f2670d47ad20811e36182b7cfd1bc0cf49d99 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Tim Carney <tim.carney@cargt.com>
 Date: Fri, 5 Jun 2026 12:33:11 -0500
 Subject: [PATCH] imx93-cargt: Share LPDDR4X timing files across all i.MX93
@@ -40,88 +40,158 @@ support the full range of DDR configurations via EEPROM.
 Signed-off-by: Tim Carney <tim.carney@cargt.com>
 Upstream-Status: Inappropriate [Cargt board specific]
 ---
-
- board/cargt/imx93_00324/Kconfig                    |   30 
- board/cargt/imx93_00324/Makefile                   |   16 
- .../imx93_00324/cargt_lpddr4x_1gbyte_timing.c      | 1544 ---------------
- .../imx93_00324/cargt_lpddr4x_2gbyte_timing.c      | 2004 --------------------
- board/cargt/imx93_00324/spl-cargt.c                |  368 +++-
- board/cargt/imx93_00359/Kconfig                    |   30 
- board/cargt/imx93_00359/Makefile                   |   18 
- .../imx93_00359/cargt_lpddr4x_1gbyte_timing.c      | 1544 ---------------
- .../imx93_00359/cargt_lpddr4x_2gbyte_timing.c      | 2004 --------------------
- board/cargt/imx93_00359/spl-cargt.c                |  368 +++-
- board/cargt/imx93_00363/Kconfig                    |   38 
- board/cargt/imx93_00363/Makefile                   |   22 
- board/cargt/imx93_00363/spl-cargt.c                |   22 
- board/cargt/imx93_common/Kconfig                   |   37 
- board/cargt/imx93_common/Makefile                  |   24 
- board/cargt/imx93_common/README.ddr-timing         |    0 
- .../cargt_lpddr4x_1gbyte_3200mts_timing.c          |    0 
- .../cargt_lpddr4x_1gbyte_3733mts_timing.c          |    0 
- .../cargt_lpddr4x_2gbyte_3200mts_timing.c          |    0 
- .../cargt_lpddr4x_2gbyte_3733mts_timing.c          |    0 
- .../cargt/imx93_common/cargt_lpddr4x_3200mts_csr.c |    0 
- .../cargt/imx93_common/cargt_lpddr4x_3200mts_csr.h |    0 
- .../cargt/imx93_common/cargt_lpddr4x_3733mts_csr.c |    0 
- .../cargt/imx93_common/cargt_lpddr4x_3733mts_csr.h |    0 
- .../cargt_lpddr4x_512mb_3200mts_timing.c           |    0 
- .../cargt_lpddr4x_512mb_3733mts_timing.c           |    0 
- board/cargt/imx93_common/cargt_lpddr4x_common.c    |    0 
- board/cargt/imx93_common/cargt_lpddr4x_common.h    |    0 
- .../imx93_common/cargt_lpddr4x_fsp0_cfg_shared.c   |    0 
- .../imx93_common/cargt_lpddr4x_timing_shared.c     |    0 
- .../imx93_common/cargt_lpddr4x_timing_shared.h     |    0 
- .../lpddr4x_1gbyte_3200_rank1_generated.c          |    0 
- .../lpddr4x_1gbyte_3733_rank1_generated.c          |    0 
- .../lpddr4x_2gbyte_3200_rank1_generated.c          |    0 
- .../lpddr4x_2gbyte_3200_rank2_generated.c          |    0 
- .../lpddr4x_2gbyte_3733_rank1_generated.c          |    0 
- .../lpddr4x_2gbyte_3733_rank2_generated.c          |    0 
- .../lpddr4x_512mbyte_3200_rank1_generated.c        |    0 
- .../lpddr4x_512mbyte_3733_rank1_generated.c        |    0 
- .../include/ddrc_cfg_1g_3733_elements.inc          |    0 
- .../include/ddrc_cfg_2g_r1_elements.inc            |    0 
- .../include/ddrc_cfg_512mb_3733_elements.inc       |    0 
- .../include/ddrphy_cfg_1g_3200_elements.inc        |    0 
- .../include/ddrphy_cfg_1g_3733_elements.inc        |    0 
- .../include/ddrphy_cfg_2g_3200_elements.inc        |    0 
- .../include/ddrphy_cfg_2g_3733_elements.inc        |    0 
- .../include/ddrphy_cfg_512mb_3200_elements.inc     |    0 
- .../include/ddrphy_cfg_512mb_3733_elements.inc     |    0 
- .../include/dram_fsp_cfg_1g_3733_elements.inc      |    0 
- .../include/dram_fsp_cfg_512mb_3733_elements.inc   |    0 
- .../include/fsp0_2d_cfg_1g_3200_elements.inc       |    0 
- .../include/fsp0_2d_cfg_1g_3733_elements.inc       |    0 
- .../include/fsp0_2d_cfg_2g_3200_elements.inc       |    0 
- .../include/fsp0_2d_cfg_2g_3200_r1_elements.inc    |    0 
- .../include/fsp0_2d_cfg_2g_3733_elements.inc       |    0 
- .../include/fsp0_2d_cfg_2g_3733_r1_elements.inc    |    0 
- .../include/fsp0_2d_cfg_512mb_3200_elements.inc    |    0 
- .../include/fsp0_2d_cfg_512mb_3733_elements.inc    |    0 
- .../include/fsp0_cfg_1g_3733_elements.inc          |    0 
- .../include/fsp0_cfg_2g_3200_r1_elements.inc       |    0 
- .../include/fsp0_cfg_2g_3733_elements.inc          |    0 
- .../include/fsp0_cfg_2g_3733_r1_elements.inc       |    0 
- .../include/fsp0_cfg_512mb_3733_elements.inc       |    0 
- .../include/fsp1_cfg_1g_3733_elements.inc          |    0 
- .../include/fsp1_cfg_2g_r1_elements.inc            |    0 
- .../include/fsp1_cfg_512mb_3733_elements.inc       |    0 
- .../include/fsp2_cfg_1g_3733_elements.inc          |    0 
- .../include/fsp2_cfg_2g_r1_elements.inc            |    0 
- .../include/fsp2_cfg_512mb_3733_elements.inc       |    0 
- .../include/phy_pie_1g_3200_elements.inc           |    0 
- .../include/phy_pie_1g_3733_elements.inc           |    0 
- .../include/phy_pie_2g_3200_elements.inc           |    0 
- .../include/phy_pie_2g_3733_elements.inc           |    0 
- .../include/phy_pie_512mb_3200_elements.inc        |    0 
- .../include/phy_pie_512mb_3733_elements.inc        |    0 
- .../cargt_lpddr4x_1gbyte_3200mts_timing.c          |    0 
- .../cargt_lpddr4x_1gbyte_3733mts_timing.c          |    0 
- .../cargt_lpddr4x_2gbyte_3200mts_timing.c          |    0 
- .../cargt_lpddr4x_2gbyte_3733mts_timing.c          |    0 
- .../cargt_lpddr4x_timing_shared.h                  |    0 
+ board/cargt/imx93_00324/Kconfig               |   30 +-
+ board/cargt/imx93_00324/Makefile              |   16 +-
+ .../imx93_00324/cargt_lpddr4x_1gbyte_timing.c | 1544 -------------
+ .../imx93_00324/cargt_lpddr4x_2gbyte_timing.c | 2004 -----------------
+ board/cargt/imx93_00324/spl-cargt.c           |  368 ++-
+ board/cargt/imx93_00359/Kconfig               |   30 +-
+ board/cargt/imx93_00359/Makefile              |   18 +-
+ .../imx93_00359/cargt_lpddr4x_1gbyte_timing.c | 1544 -------------
+ .../imx93_00359/cargt_lpddr4x_2gbyte_timing.c | 2004 -----------------
+ board/cargt/imx93_00359/spl-cargt.c           |  368 ++-
+ board/cargt/imx93_00363/Kconfig               |   38 +-
+ board/cargt/imx93_00363/Makefile              |   22 +-
+ board/cargt/imx93_00363/spl-cargt.c           |   22 +-
+ board/cargt/imx93_common/Kconfig              |   37 +
+ board/cargt/imx93_common/Makefile             |   24 +
+ .../README.ddr-timing                         |    0
+ .../cargt_lpddr4x_1gbyte_3200mts_timing.c     |    0
+ .../cargt_lpddr4x_1gbyte_3733mts_timing.c     |    0
+ .../cargt_lpddr4x_2gbyte_3200mts_timing.c     |    0
+ .../cargt_lpddr4x_2gbyte_3733mts_timing.c     |    0
+ .../cargt_lpddr4x_3200mts_csr.c               |    0
+ .../cargt_lpddr4x_3200mts_csr.h               |    0
+ .../cargt_lpddr4x_3733mts_csr.c               |    0
+ .../cargt_lpddr4x_3733mts_csr.h               |    0
+ .../cargt_lpddr4x_512mb_3200mts_timing.c      |    0
+ .../cargt_lpddr4x_512mb_3733mts_timing.c      |    0
+ .../cargt_lpddr4x_common.c                    |    0
+ .../cargt_lpddr4x_common.h                    |    0
+ .../cargt_lpddr4x_fsp0_cfg_shared.c           |    0
+ .../cargt_lpddr4x_timing_shared.c             |    0
+ .../cargt_lpddr4x_timing_shared.h             |    0
+ .../lpddr4x_1gbyte_3200_rank1_generated.c     |    0
+ .../lpddr4x_1gbyte_3733_rank1_generated.c     |    0
+ .../lpddr4x_2gbyte_3200_rank1_generated.c     |    0
+ .../lpddr4x_2gbyte_3200_rank2_generated.c     |    0
+ .../lpddr4x_2gbyte_3733_rank1_generated.c     |    0
+ .../lpddr4x_2gbyte_3733_rank2_generated.c     |    0
+ .../lpddr4x_512mbyte_3200_rank1_generated.c   |    0
+ .../lpddr4x_512mbyte_3733_rank1_generated.c   |    0
+ .../include/ddrc_cfg_1g_3733_elements.inc     |    0
+ .../include/ddrc_cfg_2g_r1_elements.inc       |    0
+ .../include/ddrc_cfg_512mb_3733_elements.inc  |    0
+ .../include/ddrphy_cfg_1g_3200_elements.inc   |    0
+ .../include/ddrphy_cfg_1g_3733_elements.inc   |    0
+ .../include/ddrphy_cfg_2g_3200_elements.inc   |    0
+ .../include/ddrphy_cfg_2g_3733_elements.inc   |    0
+ .../ddrphy_cfg_512mb_3200_elements.inc        |    0
+ .../ddrphy_cfg_512mb_3733_elements.inc        |    0
+ .../include/dram_fsp_cfg_1g_3733_elements.inc |    0
+ .../dram_fsp_cfg_512mb_3733_elements.inc      |    0
+ .../include/fsp0_2d_cfg_1g_3200_elements.inc  |    0
+ .../include/fsp0_2d_cfg_1g_3733_elements.inc  |    0
+ .../include/fsp0_2d_cfg_2g_3200_elements.inc  |    0
+ .../fsp0_2d_cfg_2g_3200_r1_elements.inc       |    0
+ .../include/fsp0_2d_cfg_2g_3733_elements.inc  |    0
+ .../fsp0_2d_cfg_2g_3733_r1_elements.inc       |    0
+ .../fsp0_2d_cfg_512mb_3200_elements.inc       |    0
+ .../fsp0_2d_cfg_512mb_3733_elements.inc       |    0
+ .../include/fsp0_cfg_1g_3733_elements.inc     |    0
+ .../include/fsp0_cfg_2g_3200_r1_elements.inc  |    0
+ .../include/fsp0_cfg_2g_3733_elements.inc     |    0
+ .../include/fsp0_cfg_2g_3733_r1_elements.inc  |    0
+ .../include/fsp0_cfg_512mb_3733_elements.inc  |    0
+ .../include/fsp1_cfg_1g_3733_elements.inc     |    0
+ .../include/fsp1_cfg_2g_r1_elements.inc       |    0
+ .../include/fsp1_cfg_512mb_3733_elements.inc  |    0
+ .../include/fsp2_cfg_1g_3733_elements.inc     |    0
+ .../include/fsp2_cfg_2g_r1_elements.inc       |    0
+ .../include/fsp2_cfg_512mb_3733_elements.inc  |    0
+ .../include/phy_pie_1g_3200_elements.inc      |    0
+ .../include/phy_pie_1g_3733_elements.inc      |    0
+ .../include/phy_pie_2g_3200_elements.inc      |    0
+ .../include/phy_pie_2g_3733_elements.inc      |    0
+ .../include/phy_pie_512mb_3200_elements.inc   |    0
+ .../include/phy_pie_512mb_3733_elements.inc   |    0
+ .../cargt_lpddr4x_1gbyte_3200mts_timing.c     |    0
+ .../cargt_lpddr4x_1gbyte_3733mts_timing.c     |    0
+ .../cargt_lpddr4x_2gbyte_3200mts_timing.c     |    0
+ .../cargt_lpddr4x_2gbyte_3733mts_timing.c     |    0
+ .../cargt_lpddr4x_timing_shared.h             |    0
  80 files changed, 777 insertions(+), 7292 deletions(-)
+ delete mode 100644 board/cargt/imx93_00324/cargt_lpddr4x_1gbyte_timing.c
+ delete mode 100644 board/cargt/imx93_00324/cargt_lpddr4x_2gbyte_timing.c
+ delete mode 100644 board/cargt/imx93_00359/cargt_lpddr4x_1gbyte_timing.c
+ delete mode 100644 board/cargt/imx93_00359/cargt_lpddr4x_2gbyte_timing.c
+ create mode 100644 board/cargt/imx93_common/Kconfig
+ create mode 100644 board/cargt/imx93_common/Makefile
+ rename board/cargt/{imx93_00363 => imx93_common}/README.ddr-timing (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/cargt_lpddr4x_1gbyte_3200mts_timing.c (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/cargt_lpddr4x_1gbyte_3733mts_timing.c (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/cargt_lpddr4x_2gbyte_3200mts_timing.c (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/cargt_lpddr4x_2gbyte_3733mts_timing.c (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/cargt_lpddr4x_3200mts_csr.c (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/cargt_lpddr4x_3200mts_csr.h (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/cargt_lpddr4x_3733mts_csr.c (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/cargt_lpddr4x_3733mts_csr.h (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/cargt_lpddr4x_512mb_3200mts_timing.c (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/cargt_lpddr4x_512mb_3733mts_timing.c (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/cargt_lpddr4x_common.c (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/cargt_lpddr4x_common.h (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/cargt_lpddr4x_fsp0_cfg_shared.c (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/cargt_lpddr4x_timing_shared.c (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/cargt_lpddr4x_timing_shared.h (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/generated_timings_for_reference/lpddr4x_1gbyte_3200_rank1_generated.c (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/generated_timings_for_reference/lpddr4x_1gbyte_3733_rank1_generated.c (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/generated_timings_for_reference/lpddr4x_2gbyte_3200_rank1_generated.c (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/generated_timings_for_reference/lpddr4x_2gbyte_3200_rank2_generated.c (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/generated_timings_for_reference/lpddr4x_2gbyte_3733_rank1_generated.c (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/generated_timings_for_reference/lpddr4x_2gbyte_3733_rank2_generated.c (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/generated_timings_for_reference/lpddr4x_512mbyte_3200_rank1_generated.c (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/generated_timings_for_reference/lpddr4x_512mbyte_3733_rank1_generated.c (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/include/ddrc_cfg_1g_3733_elements.inc (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/include/ddrc_cfg_2g_r1_elements.inc (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/include/ddrc_cfg_512mb_3733_elements.inc (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/include/ddrphy_cfg_1g_3200_elements.inc (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/include/ddrphy_cfg_1g_3733_elements.inc (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/include/ddrphy_cfg_2g_3200_elements.inc (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/include/ddrphy_cfg_2g_3733_elements.inc (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/include/ddrphy_cfg_512mb_3200_elements.inc (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/include/ddrphy_cfg_512mb_3733_elements.inc (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/include/dram_fsp_cfg_1g_3733_elements.inc (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/include/dram_fsp_cfg_512mb_3733_elements.inc (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/include/fsp0_2d_cfg_1g_3200_elements.inc (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/include/fsp0_2d_cfg_1g_3733_elements.inc (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/include/fsp0_2d_cfg_2g_3200_elements.inc (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/include/fsp0_2d_cfg_2g_3200_r1_elements.inc (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/include/fsp0_2d_cfg_2g_3733_elements.inc (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/include/fsp0_2d_cfg_2g_3733_r1_elements.inc (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/include/fsp0_2d_cfg_512mb_3200_elements.inc (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/include/fsp0_2d_cfg_512mb_3733_elements.inc (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/include/fsp0_cfg_1g_3733_elements.inc (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/include/fsp0_cfg_2g_3200_r1_elements.inc (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/include/fsp0_cfg_2g_3733_elements.inc (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/include/fsp0_cfg_2g_3733_r1_elements.inc (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/include/fsp0_cfg_512mb_3733_elements.inc (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/include/fsp1_cfg_1g_3733_elements.inc (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/include/fsp1_cfg_2g_r1_elements.inc (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/include/fsp1_cfg_512mb_3733_elements.inc (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/include/fsp2_cfg_1g_3733_elements.inc (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/include/fsp2_cfg_2g_r1_elements.inc (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/include/fsp2_cfg_512mb_3733_elements.inc (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/include/phy_pie_1g_3200_elements.inc (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/include/phy_pie_1g_3733_elements.inc (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/include/phy_pie_2g_3200_elements.inc (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/include/phy_pie_2g_3733_elements.inc (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/include/phy_pie_512mb_3200_elements.inc (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/include/phy_pie_512mb_3733_elements.inc (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/optimized_timings_for_reference/cargt_lpddr4x_1gbyte_3200mts_timing.c (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/optimized_timings_for_reference/cargt_lpddr4x_1gbyte_3733mts_timing.c (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/optimized_timings_for_reference/cargt_lpddr4x_2gbyte_3200mts_timing.c (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/optimized_timings_for_reference/cargt_lpddr4x_2gbyte_3733mts_timing.c (100%)
+ rename board/cargt/{imx93_00363 => imx93_common}/optimized_timings_for_reference/cargt_lpddr4x_timing_shared.h (100%)
 
 diff --git a/board/cargt/imx93_00324/Kconfig b/board/cargt/imx93_00324/Kconfig
 index 85dbeab18b9..b5816e3389f 100644
@@ -3754,10 +3824,10 @@ index b0ad9441675..00000000000
 -    .fsp_cfg_num = ARRAY_SIZE(ddr_dram_fsp_cfg),
 -};
 diff --git a/board/cargt/imx93_00324/spl-cargt.c b/board/cargt/imx93_00324/spl-cargt.c
-index 3e1596b7d09..4f54ba33e45 100644
+index dd7ee26b916..b8cac4817d4 100644
 --- a/board/cargt/imx93_00324/spl-cargt.c
 +++ b/board/cargt/imx93_00324/spl-cargt.c
-@@ -76,47 +76,268 @@ void spl_board_init(void)
+@@ -78,47 +78,268 @@ void spl_board_init(void)
  extern struct dram_timing_info dram_timing_1866mts;
  extern struct dram_timing_info cargt_lpddr4x_1gbyte_3733mts_timing;
  extern struct dram_timing_info cargt_lpddr4x_2gbyte_3733mts_timing;
@@ -4052,7 +4122,7 @@ index 3e1596b7d09..4f54ba33e45 100644
  
  /*
  BANKS ARE WRONG IN SPL becuase u-boot doesn't use proper alias!
-@@ -176,42 +397,109 @@ BANKS ARE WRONG IN SPL becuase u-boot doesn't use proper alias!
+@@ -178,42 +399,109 @@ BANKS ARE WRONG IN SPL becuase u-boot doesn't use proper alias!
  
  	printf("Cargt Board ID = 0x%01x\r\n", board_id);
  
@@ -7810,10 +7880,10 @@ index b0ad9441675..00000000000
 -    .fsp_cfg_num = ARRAY_SIZE(ddr_dram_fsp_cfg),
 -};
 diff --git a/board/cargt/imx93_00359/spl-cargt.c b/board/cargt/imx93_00359/spl-cargt.c
-index bd09a6cc4f4..4e5d1bf217e 100644
+index 04d204b8a94..b8cac4817d4 100644
 --- a/board/cargt/imx93_00359/spl-cargt.c
 +++ b/board/cargt/imx93_00359/spl-cargt.c
-@@ -76,47 +76,268 @@ void spl_board_init(void)
+@@ -78,47 +78,268 @@ void spl_board_init(void)
  extern struct dram_timing_info dram_timing_1866mts;
  extern struct dram_timing_info cargt_lpddr4x_1gbyte_3733mts_timing;
  extern struct dram_timing_info cargt_lpddr4x_2gbyte_3733mts_timing;
@@ -8108,7 +8178,7 @@ index bd09a6cc4f4..4e5d1bf217e 100644
  
  /*
  BANKS ARE WRONG IN SPL becuase u-boot doesn't use proper alias!
-@@ -176,42 +397,109 @@ BANKS ARE WRONG IN SPL becuase u-boot doesn't use proper alias!
+@@ -178,42 +399,109 @@ BANKS ARE WRONG IN SPL becuase u-boot doesn't use proper alias!
  
  	printf("Cargt Board ID = 0x%01x\r\n", board_id);
  
@@ -8321,10 +8391,10 @@ index 9f717db37ba..e67645b45f5 100644
   
 \ No newline at end of file
 diff --git a/board/cargt/imx93_00363/spl-cargt.c b/board/cargt/imx93_00363/spl-cargt.c
-index e9e03b6b32d..9b4f188cafd 100644
+index 5203f1409f4..214711055cd 100644
 --- a/board/cargt/imx93_00363/spl-cargt.c
 +++ b/board/cargt/imx93_00363/spl-cargt.c
-@@ -295,7 +295,7 @@ void spl_dram_init(void)
+@@ -297,7 +297,7 @@ void spl_dram_init(void)
  	(void)addr;
  	(void)res;
  
@@ -8333,7 +8403,7 @@ index e9e03b6b32d..9b4f188cafd 100644
  	printf("Reading Cargt EEPROM over I2C...\n");
  	cargt_eeprom_read(&eeprom);
  	printf("Cargt EEPROM read complete.\n");
-@@ -316,10 +316,10 @@ void spl_dram_init(void)
+@@ -318,10 +318,10 @@ void spl_dram_init(void)
  
  	/* Determine timing based on size, speed and rank from EEPROM */
  
@@ -8347,7 +8417,7 @@ index e9e03b6b32d..9b4f188cafd 100644
  		dram_size_mbytes = 1024;
  		dram_speed_mts   = 3200;
  		dram_rank        = 1;
-@@ -334,8 +334,8 @@ void spl_dram_init(void)
+@@ -336,8 +336,8 @@ void spl_dram_init(void)
  
  	/* No generated-wrapper override: keep board-provided timings only. */
  
@@ -8358,7 +8428,7 @@ index e9e03b6b32d..9b4f188cafd 100644
  /* Check HWID pins to determine which dram timing to load */
  uint16_t dram_speed_mts_bid = 0;
  
-@@ -428,10 +428,10 @@ BANKS ARE WRONG IN SPL becuase u-boot doesn't use proper alias!
+@@ -430,10 +430,10 @@ BANKS ARE WRONG IN SPL becuase u-boot doesn't use proper alias!
  		}
  		break;
  	}
@@ -8373,7 +8443,7 @@ index e9e03b6b32d..9b4f188cafd 100644
  #else
  static char *cargt_lpddr4t_timing_string = "default";
  #endif
-@@ -475,7 +475,7 @@ static char *cargt_lpddr4t_timing_string = "default";
+@@ -477,7 +477,7 @@ static char *cargt_lpddr4t_timing_string = "default";
  			printf("\tLoading timing for Cargt 1Gbyte LPDDR4x @ 3733 MT/s\r\n");
  		}
  	}
@@ -8715,3 +8785,6 @@ diff --git a/board/cargt/imx93_00363/optimized_timings_for_reference/cargt_lpddr
 similarity index 100%
 rename from board/cargt/imx93_00363/optimized_timings_for_reference/cargt_lpddr4x_timing_shared.h
 rename to board/cargt/imx93_common/optimized_timings_for_reference/cargt_lpddr4x_timing_shared.h
+-- 
+2.34.1
+

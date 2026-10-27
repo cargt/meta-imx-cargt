@@ -1,29 +1,36 @@
-From 90ff47a1530efb7c62f4c453462452c71eed13c9 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Tim Carney <tim.carney@cargt.com>
 Date: Thu, 11 Dec 2025 11:22:10 -0600
 Subject: [PATCH] Add support for 00359-00406.
 
 Upstream-Status: Inappropriate [Cargt board specific]
 ---
-
- arch/arm/mach-imx/imx9/Kconfig                     |    5 
- board/cargt/imx93_00359/Kconfig                    |   41 
- board/cargt/imx93_00359/MAINTAINERS                |    6 
- board/cargt/imx93_00359/Makefile                   |   15 
- .../imx93_00359/cargt_lpddr4x_1gbyte_timing.c      | 1544 +++++++++++++++
- .../imx93_00359/cargt_lpddr4x_2gbyte_timing.c      | 2004 ++++++++++++++++++++
- board/cargt/imx93_00359/imx93_00359.c              |  271 +++
- board/cargt/imx93_00359/spl-cargt.c                |  401 ++++
- include/configs/imx93_00324.h                      |   21 
- include/configs/imx93_00359.h                      |  183 ++
- include/configs/imx93_00363.h                      |   20 
+ arch/arm/mach-imx/imx9/Kconfig                |    5 +
+ board/cargt/imx93_00359/Kconfig               |   41 +
+ board/cargt/imx93_00359/MAINTAINERS           |    6 +
+ board/cargt/imx93_00359/Makefile              |   15 +
+ .../imx93_00359/cargt_lpddr4x_1gbyte_timing.c | 1544 +++++++++++++
+ .../imx93_00359/cargt_lpddr4x_2gbyte_timing.c | 2004 +++++++++++++++++
+ board/cargt/imx93_00359/imx93_00359.c         |  271 +++
+ board/cargt/imx93_00359/spl-cargt.c           |  401 ++++
+ include/configs/imx93_00324.h                 |   21 +-
+ include/configs/imx93_00359.h                 |  183 ++
+ include/configs/imx93_00363.h                 |   20 +-
  11 files changed, 4496 insertions(+), 15 deletions(-)
+ create mode 100644 board/cargt/imx93_00359/Kconfig
+ create mode 100644 board/cargt/imx93_00359/MAINTAINERS
+ create mode 100644 board/cargt/imx93_00359/Makefile
+ create mode 100644 board/cargt/imx93_00359/cargt_lpddr4x_1gbyte_timing.c
+ create mode 100644 board/cargt/imx93_00359/cargt_lpddr4x_2gbyte_timing.c
+ create mode 100644 board/cargt/imx93_00359/imx93_00359.c
+ create mode 100644 board/cargt/imx93_00359/spl-cargt.c
+ create mode 100644 include/configs/imx93_00359.h
 
 diff --git a/arch/arm/mach-imx/imx9/Kconfig b/arch/arm/mach-imx/imx9/Kconfig
-index ec044f3e074..198e9931ec2 100644
+index f680334f3aa..63513c2ddf5 100644
 --- a/arch/arm/mach-imx/imx9/Kconfig
 +++ b/arch/arm/mach-imx/imx9/Kconfig
-@@ -201,6 +201,11 @@
+@@ -241,6 +241,11 @@ config TARGET_IMX93_00324
  	select IMX93
  	select IMX9_LPDDR4X
  
@@ -3678,7 +3685,7 @@ index 00000000000..5ef00cb7469
 +};
 diff --git a/board/cargt/imx93_00359/imx93_00359.c b/board/cargt/imx93_00359/imx93_00359.c
 new file mode 100644
-index 00000000000..6178e53473f
+index 00000000000..5032fb0395a
 --- /dev/null
 +++ b/board/cargt/imx93_00359/imx93_00359.c
 @@ -0,0 +1,271 @@
@@ -3955,7 +3962,7 @@ index 00000000000..6178e53473f
 +#endif /*CONFIG_FSL_FASTBOOT*/
 diff --git a/board/cargt/imx93_00359/spl-cargt.c b/board/cargt/imx93_00359/spl-cargt.c
 new file mode 100644
-index 00000000000..28fa501bc9f
+index 00000000000..e1f31cc3fbc
 --- /dev/null
 +++ b/board/cargt/imx93_00359/spl-cargt.c
 @@ -0,0 +1,401 @@
@@ -4361,7 +4368,7 @@ index 00000000000..28fa501bc9f
 +}
 +#endif
 diff --git a/include/configs/imx93_00324.h b/include/configs/imx93_00324.h
-index 8a94cfdfc80..eca836a0ae2 100644
+index 2b0fd915146..47b4b731c05 100644
 --- a/include/configs/imx93_00324.h
 +++ b/include/configs/imx93_00324.h
 @@ -11,6 +11,19 @@
@@ -4401,7 +4408,7 @@ index 8a94cfdfc80..eca836a0ae2 100644
  #define WDOG_BASE_ADDR          WDG3_BASE_ADDR
 diff --git a/include/configs/imx93_00359.h b/include/configs/imx93_00359.h
 new file mode 100644
-index 00000000000..cd812eb09b1
+index 00000000000..ae2ed5b690a
 --- /dev/null
 +++ b/include/configs/imx93_00359.h
 @@ -0,0 +1,183 @@
@@ -4589,7 +4596,7 @@ index 00000000000..cd812eb09b1
 +
 +#endif /* __IMX93_00359_H */
 diff --git a/include/configs/imx93_00363.h b/include/configs/imx93_00363.h
-index 8e8e3fd46c5..247ef450056 100644
+index 0fd94cf8ba3..8289d70ecf6 100644
 --- a/include/configs/imx93_00363.h
 +++ b/include/configs/imx93_00363.h
 @@ -11,6 +11,19 @@
@@ -4626,3 +4633,6 @@ index 8e8e3fd46c5..247ef450056 100644
  /* Using ULP WDOG for reset */
  #define WDOG_BASE_ADDR          WDG3_BASE_ADDR
  
+-- 
+2.34.1
+

@@ -1,4 +1,4 @@
-From 76e629fb4bc3190b6d0778a5a419539309324eac Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Tim Carney <tim.carney@cargt.com>
 Date: Thu, 8 Oct 2026 10:57:39 -0500
 Subject: [PATCH] imx95_frdm: boot the Cargt A/B rootfs layout
@@ -22,10 +22,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  1 file changed, 7 insertions(+), 6 deletions(-)
 
 diff --git a/board/nxp/imx95_frdm/imx95_frdm.env b/board/nxp/imx95_frdm/imx95_frdm.env
-index 47fbd689de3..e2af01a6a5f 100644
+index 88a496e5dbe..e12a54f6392 100644
 --- a/board/nxp/imx95_frdm/imx95_frdm.env
 +++ b/board/nxp/imx95_frdm/imx95_frdm.env
-@@ -65,7 +65,7 @@ emmc_dev=0
+@@ -64,7 +64,7 @@ emmc_dev=0
  sd_dev=1
  scriptaddr=0x93500000
  kernel_addr_r=CONFIG_SYS_LOAD_ADDR
@@ -34,7 +34,7 @@ index 47fbd689de3..e2af01a6a5f 100644
  splashimage=0xA0000000
  console=ttyLP0,115200 earlycon
  fdt_addr_r=0x93000000
-@@ -79,13 +79,14 @@ mmcdev=CONFIG_ENV_MMC_DEVICE_INDEX
+@@ -78,13 +78,14 @@ mmcdev=CONFIG_ENV_MMC_DEVICE_INDEX
  mmcpart=1
  mmcroot=/dev/mmcblk1p2 rootwait rw
  mmcautodetect=yes

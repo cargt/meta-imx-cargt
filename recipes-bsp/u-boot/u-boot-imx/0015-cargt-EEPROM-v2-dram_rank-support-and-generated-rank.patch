@@ -1,8 +1,8 @@
-From ade9f445f8d6e278c7edb6c6753d8afcec5ae692 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Tim Carney <tim.carney@cargt.com>
 Date: Fri, 22 May 2026 12:34:45 -0500
-Subject: [PATCH 18/23] cargt: EEPROM v2 dram_rank support and generated rank
- timing TUs
+Subject: [PATCH] cargt: EEPROM v2 dram_rank support and generated rank timing
+ TUs
 
 Upstream-Status: Inappropriate [Cargt board specific]
 ---

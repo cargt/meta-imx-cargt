@@ -1,8 +1,8 @@
-From aadcf18b75cab384c9535f6367c1230f089f519e Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Tim Carney <tim.carney@cargt.com>
 Date: Tue, 26 May 2026 09:54:13 -0500
-Subject: [PATCH 19/23] ddr/imx: add training diagnostics (PMU messages +
- DDRPHY CSR snapshot)
+Subject: [PATCH] ddr/imx: add training diagnostics (PMU messages + DDRPHY CSR
+ snapshot)
 
 Upstream-Status: Inappropriate [Cargt board specific]
 ---
@@ -10,10 +10,10 @@ Upstream-Status: Inappropriate [Cargt board specific]
  1 file changed, 32 insertions(+), 1 deletion(-)
 
 diff --git a/drivers/ddr/imx/phy/ddrphy_utils.c b/drivers/ddr/imx/phy/ddrphy_utils.c
-index 59a15764526..2e98b420c16 100644
+index fc67974d670..d7b32224a51 100644
 --- a/drivers/ddr/imx/phy/ddrphy_utils.c
 +++ b/drivers/ddr/imx/phy/ddrphy_utils.c
-@@ -85,10 +85,40 @@ static inline void decode_streaming_message(void)
+@@ -84,10 +84,40 @@ static inline void decode_streaming_message(void)
  	debug("\n");
  }
  
@@ -55,7 +55,7 @@ index 59a15764526..2e98b420c16 100644
  	while (1) {
  		mail = get_mail();
  		decode_major_message(mail);
-@@ -99,6 +129,7 @@ int wait_ddrphy_training_complete(void)
+@@ -98,6 +128,7 @@ int wait_ddrphy_training_complete(void)
  			return 0;
  		} else if (mail == 0xff) {
  			printf("Training FAILED\n");

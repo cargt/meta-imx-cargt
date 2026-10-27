@@ -1,21 +1,20 @@
-From 9d6277218fa1eca0bd1281776397cb803ef1e6f6 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Tim Carney <tim.carney@cargt.com>
 Date: Wed, 3 Dec 2025 14:17:48 -0600
 Subject: [PATCH] Add support for 00377-00365.
 
 Upstream-Status: Inappropriate [Cargt board specific]
 ---
-
- board/cargt/imx8mp_00377/imx8mp_00377.c |   33 ++++++++++++++++---------------
- board/cargt/imx8mp_00377/spl.c          |   18 ++---------------
- include/configs/imx8mp_00377.h          |   14 ++++++++-----
+ board/cargt/imx8mp_00377/imx8mp_00377.c | 33 +++++++++++++------------
+ board/cargt/imx8mp_00377/spl.c          | 18 ++------------
+ include/configs/imx8mp_00377.h          | 14 ++++++-----
  3 files changed, 27 insertions(+), 38 deletions(-)
 
 diff --git a/board/cargt/imx8mp_00377/imx8mp_00377.c b/board/cargt/imx8mp_00377/imx8mp_00377.c
-index 58f6d43c82a..b1b1e5f4895 100644
+index e145894aa49..ada0d10c6a7 100644
 --- a/board/cargt/imx8mp_00377/imx8mp_00377.c
 +++ b/board/cargt/imx8mp_00377/imx8mp_00377.c
-@@ -79,7 +79,6 @@ int board_early_init_f(void)
+@@ -83,7 +83,6 @@ int board_early_init_f(void)
  
  	init_uart_clk(3);
  
@@ -23,7 +22,7 @@ index 58f6d43c82a..b1b1e5f4895 100644
  	return 0;
  }
  
-@@ -129,6 +128,8 @@ int ft_board_setup(void *blob, struct bd_info *bd)
+@@ -133,6 +132,8 @@ int ft_board_setup(void *blob, struct bd_info *bd)
  #endif
  
  #ifdef CONFIG_USB_TCPC
@@ -32,7 +31,7 @@ index 58f6d43c82a..b1b1e5f4895 100644
  struct tcpc_port port1;
  struct tcpc_port port2;
  
-@@ -186,8 +187,8 @@ int pd_switch_snk_enable(struct tcpc_port *port)
+@@ -190,8 +191,8 @@ int pd_switch_snk_enable(struct tcpc_port *port)
  
  /* Port2 is the power supply, port 1 does not support power */
  struct tcpc_port_config port1_config = {
@@ -43,7 +42,7 @@ index 58f6d43c82a..b1b1e5f4895 100644
  	.port_type = TYPEC_PORT_UFP,
  	.max_snk_mv = 20000,
  	.max_snk_ma = 3000,
-@@ -198,7 +199,7 @@ struct tcpc_port_config port1_config = {
+@@ -202,7 +203,7 @@ struct tcpc_port_config port1_config = {
  };
  
  struct tcpc_port_config port2_config = {
@@ -52,7 +51,7 @@ index 58f6d43c82a..b1b1e5f4895 100644
  	.addr = 0x52,
  	.port_type = TYPEC_PORT_UFP,
  	.max_snk_mv = 20000,
-@@ -370,6 +371,8 @@ int board_usb_init(int index, enum usb_init_type init)
+@@ -368,6 +369,8 @@ int board_usb_init(int index, enum usb_init_type init)
  	if (index == 0 && init == USB_INIT_DEVICE) {
  		imx8m_usb_power(index, true);
  #ifdef CONFIG_USB_TCPC
@@ -61,7 +60,7 @@ index 58f6d43c82a..b1b1e5f4895 100644
  		ret = tcpc_setup_ufp_mode(&port1);
  		if (ret)
  			return ret;
-@@ -378,6 +381,8 @@ int board_usb_init(int index, enum usb_init_type init)
+@@ -376,6 +379,8 @@ int board_usb_init(int index, enum usb_init_type init)
  		return dwc3_uboot_init(&dwc3_device_data);
  	} else if (index == 0 && init == USB_INIT_HOST) {
  #ifdef CONFIG_USB_TCPC
@@ -70,7 +69,7 @@ index 58f6d43c82a..b1b1e5f4895 100644
  		ret = tcpc_setup_dfp_mode(&port1);
  #endif
  		return ret;
-@@ -395,6 +400,8 @@ int board_usb_cleanup(int index, enum usb_init_type init)
+@@ -393,6 +398,8 @@ int board_usb_cleanup(int index, enum usb_init_type init)
  		imx8m_usb_power(index, false);
  	} else if (index == 0 && init == USB_INIT_HOST) {
  #ifdef CONFIG_USB_TCPC
@@ -79,7 +78,7 @@ index 58f6d43c82a..b1b1e5f4895 100644
  		ret = tcpc_disable_src_vbus(&port1);
  #endif
  	}
-@@ -403,6 +410,8 @@ int board_usb_cleanup(int index, enum usb_init_type init)
+@@ -401,6 +408,8 @@ int board_usb_cleanup(int index, enum usb_init_type init)
  }
  
  #ifdef CONFIG_USB_TCPC
@@ -88,7 +87,7 @@ index 58f6d43c82a..b1b1e5f4895 100644
  /* Not used so far */
  int board_typec_get_mode(int index)
  {
-@@ -429,34 +438,26 @@ int board_typec_get_mode(int index)
+@@ -427,34 +436,26 @@ int board_typec_get_mode(int index)
  
  int board_init(void)
  {
@@ -128,10 +127,10 @@ index 58f6d43c82a..b1b1e5f4895 100644
  	board_late_mmc_env_init();
  #endif
 diff --git a/board/cargt/imx8mp_00377/spl.c b/board/cargt/imx8mp_00377/spl.c
-index 4dcb80517bf..95015d51643 100644
+index 0cd2fd8a506..1b61dfd765d 100644
 --- a/board/cargt/imx8mp_00377/spl.c
 +++ b/board/cargt/imx8mp_00377/spl.c
-@@ -157,19 +157,14 @@ void board_init_f(ulong dummy)
+@@ -156,19 +156,14 @@ void board_init_f(ulong dummy)
  
  	board_early_init_f();
  
@@ -153,7 +152,7 @@ index 4dcb80517bf..95015d51643 100644
  	ret = uclass_get_device_by_name(UCLASS_CLK,
  					"clock-controller@30380000",
  					&dev);
-@@ -178,23 +173,14 @@ void board_init_f(ulong dummy)
+@@ -177,23 +172,14 @@ void board_init_f(ulong dummy)
  		hang();
  	}
  
@@ -178,7 +177,7 @@ index 4dcb80517bf..95015d51643 100644
  	board_init_r(NULL, 0);
  }
 diff --git a/include/configs/imx8mp_00377.h b/include/configs/imx8mp_00377.h
-index da00825398f..7d5109524c3 100644
+index 0445fcf1952..a2ec96f79f6 100644
 --- a/include/configs/imx8mp_00377.h
 +++ b/include/configs/imx8mp_00377.h
 @@ -31,7 +31,7 @@
@@ -225,3 +224,6 @@ index da00825398f..7d5109524c3 100644
  		"mmc dev ${mmcdev}; if mmc rescan; then " \
  		   "if run loadbootscript; then " \
  			   "run bootscript; " \
+-- 
+2.34.1
+

@@ -1,4 +1,4 @@
-From a2439064a6190fe3d47b58b128342007664ac586 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Tim Carney <tim.carney@cargt.com>
 Date: Fri, 27 Feb 2026 10:05:51 -0600
 Subject: [PATCH] Update USB role switch mode and add USB port auto
@@ -6,15 +6,14 @@ Subject: [PATCH] Update USB role switch mode and add USB port auto
 
 Upstream-Status: Inappropriate [Cargt board specific]
 ---
-
- cmd/fastboot.c |    3 ---
+ cmd/fastboot.c | 3 ---
  1 file changed, 3 deletions(-)
 
 diff --git a/cmd/fastboot.c b/cmd/fastboot.c
-index 65e14c8e398..88fd26bdfb0 100644
+index 8248af0db76..0555646e451 100644
 --- a/cmd/fastboot.c
 +++ b/cmd/fastboot.c
-@@ -88,9 +88,6 @@ static int do_fastboot_usb(int argc, char *const argv[],
+@@ -89,9 +89,6 @@ static int do_fastboot_usb(int argc, char *const argv[],
  			pr_err("Error: Wrong USB controller index format\n");
  			return CMD_RET_FAILURE;
  		}
@@ -24,3 +23,6 @@ index 65e14c8e398..88fd26bdfb0 100644
  	}
  
  	ret = udc_device_get_by_index(controller_index, &udc);
+-- 
+2.34.1
+

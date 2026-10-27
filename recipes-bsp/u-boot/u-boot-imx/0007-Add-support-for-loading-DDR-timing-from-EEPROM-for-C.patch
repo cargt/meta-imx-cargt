@@ -1,4 +1,4 @@
-From 232f742d06d233912f3e3d8e7b7db8e3defa891c Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Tim Carney <tim.carney@cargt.com>
 Date: Thu, 11 Dec 2025 11:21:40 -0600
 Subject: [PATCH] Add support for loading DDR timing from EEPROM for Cargt
@@ -6,23 +6,24 @@ Subject: [PATCH] Add support for loading DDR timing from EEPROM for Cargt
 
 Upstream-Status: Inappropriate [Cargt board specific]
 ---
-
- arch/arm/mach-imx/imx9/Kconfig      |    4 -
- board/cargt/common/imx9_eeprom.c    |  153 +++++++++++++++++++++++++++++++++++
- board/cargt/common/imx9_eeprom.h    |   72 ++++++++++++++++
- board/cargt/imx93_00324/Kconfig     |   22 +++--
- board/cargt/imx93_00324/Makefile    |    1 
- board/cargt/imx93_00324/spl-cargt.c |   54 +++++++++++-
- board/cargt/imx93_00363/Kconfig     |   29 ++++---
- board/cargt/imx93_00363/Makefile    |    1 
- board/cargt/imx93_00363/spl-cargt.c |   54 +++++++++++-
+ arch/arm/mach-imx/imx9/Kconfig      |   4 +-
+ board/cargt/common/imx9_eeprom.c    | 153 ++++++++++++++++++++++++++++
+ board/cargt/common/imx9_eeprom.h    |  72 +++++++++++++
+ board/cargt/imx93_00324/Kconfig     |  22 ++--
+ board/cargt/imx93_00324/Makefile    |   1 +
+ board/cargt/imx93_00324/spl-cargt.c |  54 ++++++++--
+ board/cargt/imx93_00363/Kconfig     |  29 ++++--
+ board/cargt/imx93_00363/Makefile    |   1 +
+ board/cargt/imx93_00363/spl-cargt.c |  54 ++++++++--
  9 files changed, 356 insertions(+), 34 deletions(-)
+ create mode 100644 board/cargt/common/imx9_eeprom.c
+ create mode 100644 board/cargt/common/imx9_eeprom.h
 
 diff --git a/arch/arm/mach-imx/imx9/Kconfig b/arch/arm/mach-imx/imx9/Kconfig
-index 1111111..2222222 100644
+index 473f9f229ae..f680334f3aa 100644
 --- a/arch/arm/mach-imx/imx9/Kconfig
 +++ b/arch/arm/mach-imx/imx9/Kconfig
-@@ -200,13 +200,11 @@
+@@ -240,13 +240,11 @@ config TARGET_IMX93_00324
  	bool "imx93_00324"
  	select IMX93
  	select IMX9_LPDDR4X
@@ -36,7 +37,7 @@ index 1111111..2222222 100644
  
  config TARGET_IMX95_19X19_EVK
  	bool "imx95_19x19_evk"
-@@ -299,5 +297,7 @@
+@@ -364,5 +362,7 @@ source "board/nxp/imx952_frdm/Kconfig"
  source "board/toradex/smarc-imx95/Kconfig"
  source "board/toradex/verdin-imx95/Kconfig"
  source "board/cargt/imx93_00324/Kconfig"
@@ -338,7 +339,7 @@ index cbb6ccddbff..aae79ef3108 100644
  ifdef CONFIG_SPL_BUILD
  obj-y += spl-cargt.o
 diff --git a/board/cargt/imx93_00324/spl-cargt.c b/board/cargt/imx93_00324/spl-cargt.c
-index 85ea365af37..efc03c1caca 100644
+index 39327916011..021e53cb565 100644
 --- a/board/cargt/imx93_00324/spl-cargt.c
 +++ b/board/cargt/imx93_00324/spl-cargt.c
 @@ -23,6 +23,7 @@
@@ -365,7 +366,7 @@ index 85ea365af37..efc03c1caca 100644
  int spl_board_boot_device(enum boot_device boot_dev_spl)
  {
  #ifdef CONFIG_SPL_BOOTROM_SUPPORT
-@@ -58,13 +62,15 @@ int spl_board_boot_device(enum boot_device boot_dev_spl)
+@@ -60,13 +64,15 @@ int spl_board_boot_device(enum boot_device boot_dev_spl)
  
  void spl_board_init(void)
  {
@@ -382,7 +383,7 @@ index 85ea365af37..efc03c1caca 100644
  }
  
  extern struct dram_timing_info dram_timing_1866mts;
-@@ -74,9 +80,42 @@ void spl_dram_init(void)
+@@ -76,9 +82,42 @@ void spl_dram_init(void)
  {
  	struct dram_timing_info *ptiming = &dram_timing;
  	struct gpio_desc desc[4];
@@ -426,7 +427,7 @@ index 85ea365af37..efc03c1caca 100644
  /* Check HWID pins to determine which dram timing to load */
  
  /*
-@@ -150,9 +189,10 @@ BANKS ARE WRONG IN SPL becuase u-boot doesn't use proper alias!
+@@ -152,9 +191,10 @@ BANKS ARE WRONG IN SPL becuase u-boot doesn't use proper alias!
  		printf("\tLoading timing for Cargt 1Gbyte LPDDR4x\r\n");
  		break;
  	}
@@ -440,7 +441,7 @@ index 85ea365af37..efc03c1caca 100644
  #else
  static char *cargt_lpddr4t_timing_string = "default";
  #endif
-@@ -168,12 +208,12 @@ static char *cargt_lpddr4t_timing_string = "default";
+@@ -170,12 +210,12 @@ static char *cargt_lpddr4t_timing_string = "default";
  		ptiming = &cargt_lpddr4x_1gbyte_timing;
  		printf("\tLoading timing for Cargt 1Gbyte LPDDR4x\r\n");
  	}
@@ -516,7 +517,7 @@ index d5cc8394406..e28f86189d3 100644
  ifdef CONFIG_SPL_BUILD
  obj-y += spl-cargt.o
 diff --git a/board/cargt/imx93_00363/spl-cargt.c b/board/cargt/imx93_00363/spl-cargt.c
-index 85ea365af37..1dc174c20d6 100644
+index 39327916011..adcc4d1ce51 100644
 --- a/board/cargt/imx93_00363/spl-cargt.c
 +++ b/board/cargt/imx93_00363/spl-cargt.c
 @@ -23,6 +23,7 @@
@@ -543,7 +544,7 @@ index 85ea365af37..1dc174c20d6 100644
  int spl_board_boot_device(enum boot_device boot_dev_spl)
  {
  #ifdef CONFIG_SPL_BOOTROM_SUPPORT
-@@ -58,13 +62,15 @@ int spl_board_boot_device(enum boot_device boot_dev_spl)
+@@ -60,13 +64,15 @@ int spl_board_boot_device(enum boot_device boot_dev_spl)
  
  void spl_board_init(void)
  {
@@ -560,7 +561,7 @@ index 85ea365af37..1dc174c20d6 100644
  }
  
  extern struct dram_timing_info dram_timing_1866mts;
-@@ -74,9 +80,42 @@ void spl_dram_init(void)
+@@ -76,9 +82,42 @@ void spl_dram_init(void)
  {
  	struct dram_timing_info *ptiming = &dram_timing;
  	struct gpio_desc desc[4];
@@ -604,7 +605,7 @@ index 85ea365af37..1dc174c20d6 100644
  /* Check HWID pins to determine which dram timing to load */
  
  /*
-@@ -150,9 +189,10 @@ BANKS ARE WRONG IN SPL becuase u-boot doesn't use proper alias!
+@@ -152,9 +191,10 @@ BANKS ARE WRONG IN SPL becuase u-boot doesn't use proper alias!
  		printf("\tLoading timing for Cargt 1Gbyte LPDDR4x\r\n");
  		break;
  	}
@@ -618,7 +619,7 @@ index 85ea365af37..1dc174c20d6 100644
  #else
  static char *cargt_lpddr4t_timing_string = "default";
  #endif
-@@ -168,12 +208,12 @@ static char *cargt_lpddr4t_timing_string = "default";
+@@ -170,12 +210,12 @@ static char *cargt_lpddr4t_timing_string = "default";
  		ptiming = &cargt_lpddr4x_1gbyte_timing;
  		printf("\tLoading timing for Cargt 1Gbyte LPDDR4x\r\n");
  	}
@@ -633,3 +634,6 @@ index 85ea365af37..1dc174c20d6 100644
  #if CONFIG_IS_ENABLED(DM_PMIC_PF0900)
  int power_init_board(void)
  {
+-- 
+2.34.1
+

@@ -34,7 +34,7 @@ Signed-off-by: Cargt <tim.carney@cargt.com>
  2 files changed, 16 insertions(+)
 
 diff --git a/board/cargt/imx8mp_00377/Kconfig b/board/cargt/imx8mp_00377/Kconfig
-index 2622cd2..ca04f6e 100644
+index 2622cd2c7d6..ca04f6e2117 100644
 --- a/board/cargt/imx8mp_00377/Kconfig
 +++ b/board/cargt/imx8mp_00377/Kconfig
 @@ -48,4 +48,16 @@ config CARGT_IMX8MP_00377_FORCE_DRAM_BOOTSTRAP
@@ -55,7 +55,7 @@ index 2622cd2..ca04f6e 100644
 +
  endif
 diff --git a/board/cargt/imx8mp_00377/imx8mp_00377.c b/board/cargt/imx8mp_00377/imx8mp_00377.c
-index 967d549..0b6e710 100644
+index 967d549af71..0b6e710c1e4 100644
 --- a/board/cargt/imx8mp_00377/imx8mp_00377.c
 +++ b/board/cargt/imx8mp_00377/imx8mp_00377.c
 @@ -270,7 +270,11 @@ static struct dwc3_device dwc3_device_data = {
@@ -70,3 +70,6 @@ index 967d549..0b6e710 100644
  	.dr_mode = USB_DR_MODE_PERIPHERAL,
  	.index = 0,
  	.power_down_scale = 2,
+-- 
+2.34.1
+

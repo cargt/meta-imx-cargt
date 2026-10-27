@@ -1,4 +1,4 @@
-From 0000000000000000000000000000000000000a Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Tim Carney <tim.carney@cargt.com>
 Date: Wed, 22 Jul 2026 15:50:00 -0500
 Subject: [PATCH] ddr: imx9: bound DYN_REF mode-register polls with a timeout
@@ -23,15 +23,15 @@ indefinitely.
 
 Upstream-Status: Pending
 ---
- drivers/ddr/imx/imx9/ddr_init.c | 33 +++++++++++++++++++++------------
+ drivers/ddr/imx/imx9/ddr_init.c | 33 +++++++++++++++++++++++++--------
  1 file changed, 25 insertions(+), 8 deletions(-)
 
 diff --git a/drivers/ddr/imx/imx9/ddr_init.c b/drivers/ddr/imx/imx9/ddr_init.c
-index 1111111111a..2222222222b 100644
+index 2b6e12619f2..5eab0201176 100644
 --- a/drivers/ddr/imx/imx9/ddr_init.c
 +++ b/drivers/ddr/imx/imx9/ddr_init.c
 @@ -5,6 +5,8 @@
-
+ 
  #include <errno.h>
  #include <log.h>
 +#include <stdio.h>
@@ -42,7 +42,7 @@ index 1111111111a..2222222222b 100644
 @@ -13,6 +15,25 @@
  #include <linux/string.h>
  #include <linux/bitfield.h>
-
+ 
 +/*
 + * These DYN_REF mode-register polls were added upstream with no timeout.
 + * Boards whose DDRC config enables DYN_REF (bit 7 of REG_DDR_SDRAM_CFG_3)
@@ -74,15 +74,15 @@ index 1111111111a..2222222222b 100644
 +		ddrc_poll_or_warn(REG_DDR_SDRAM_MPR5, 0x1, 0x1, "MPR5 MPR_VLD set (mrr)");
  		/* Disable DYN_REF */
  		clrbits_le32(REG_DDR_SDRAM_CFG_3, BIT(7));
-
+ 
 @@ -326,8 +346,7 @@ u32 ddrc_mrr(u32 chip_select, u32 mode_reg_num, u32 *mode_reg_val)
  	}
-
+ 
  	/* Ensure DDR_SDRAM_MD_CNTL[MD_EN] is cleared before any MRR/MRS operation */
 -	while ((readl(REG_DDR_SDRAM_MD_CNTL) & 0x80000000) == 0x80000000)
 -		;
 +	ddrc_poll_or_warn(REG_DDR_SDRAM_MD_CNTL, 0x80000000, 0, "MD_CNTL MD_EN clear (mrr pre)");
-
+ 
  	writel(0x80000000, REG_DDR_SDRAM_MD_CNTL_2);
  	temp = 0x80000000 | (chip_select << 28) | (mode_reg_num << 0);
 @@ -383,8 +402,7 @@ void ddrc_mrs(u32 cs_sel, u32 opcode, u32 mr)
@@ -94,17 +94,17 @@ index 1111111111a..2222222222b 100644
 +		ddrc_poll_or_warn(REG_DDR_SDRAM_MPR5, 0x1, 0x1, "MPR5 MPR_VLD set (mrs)");
  		/* Disable DYN_REF */
  		clrbits_le32(REG_DDR_SDRAM_CFG_3, BIT(7));
-
+ 
 @@ -393,8 +411,7 @@ void ddrc_mrs(u32 cs_sel, u32 opcode, u32 mr)
  	}
-
+ 
  	/* Ensure DDR_SDRAM_MD_CNTL[MD_EN] is cleared before any MRR/MRS operation */
 -	while ((readl(REG_DDR_SDRAM_MD_CNTL) & 0x80000000) == 0x80000000)
 -		;
 +	ddrc_poll_or_warn(REG_DDR_SDRAM_MD_CNTL, 0x80000000, 0, "MD_CNTL MD_EN clear (mrs pre)");
-
+ 
  	regval = (cs_sel << 28) | (opcode << 6) | (mr);
  	writel(regval, REG_DDR_SDRAM_MD_CNTL);
---
+-- 
 2.34.1
 

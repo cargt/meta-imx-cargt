@@ -1,4 +1,4 @@
-From 4a3aa755e98c03ecf1f162c6d70d208ae4473795 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Tim Carney <tim.carney@cargt.com>
 Date: Tue, 23 Sep 2025 14:04:03 -0500
 Subject: [PATCH] Add support for imx93_00363.
@@ -62,7 +62,7 @@ Upstream-Status: Inappropriate [Cargt board specific]
  board/cargt/imx93_00363/Makefile              |   14 +
  .../imx93_00363/cargt_lpddr4x_1gbyte_timing.c | 1544 +++++++++++++
  .../imx93_00363/cargt_lpddr4x_2gbyte_timing.c | 2004 +++++++++++++++++
- board/cargt/imx93_00363/imx93_00363.c         |  288 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ board/cargt/imx93_00363/imx93_00363.c         |  288 +++
  board/cargt/imx93_00363/spl-cargt.c           |  361 +++
  include/configs/imx93_00363.h                 |  177 ++
  60 files changed, 12185 insertions(+), 1 deletion(-)
@@ -127,12 +127,12 @@ Upstream-Status: Inappropriate [Cargt board specific]
  create mode 100644 include/configs/imx93_00363.h
 
 diff --git a/arch/arm/mach-imx/imx9/Kconfig b/arch/arm/mach-imx/imx9/Kconfig
-index 1f78b1b6a31..fe839f1e271 100644
+index a82d234bb4d..d05b7c5572b 100644
 --- a/arch/arm/mach-imx/imx9/Kconfig
 +++ b/arch/arm/mach-imx/imx9/Kconfig
-@@ -196,6 +196,12 @@ config TARGET_PHYCORE_IMX93
- 	select OF_BOARD_FIXUP
- 	select OF_BOARD_SETUP
+@@ -236,6 +236,12 @@ config TARGET_IMX937_EVK
+ 	select IMX_SM_LMM
+ 	select IMX_SM_CPU
  
 +config TARGET_IMX93_00363
 +	bool "imx93_00363"
@@ -143,14 +143,13 @@ index 1f78b1b6a31..fe839f1e271 100644
  config TARGET_IMX95_19X19_EVK
  	bool "imx95_19x19_evk"
  	select IMX95
-@@ -286,5 +292,5 @@ source "board/nxp/imx95_frdm/Kconfig"
- source "board/nxp/imx952_evk/Kconfig"
+@@ -351,5 +357,5 @@ source "board/nxp/imx952_evk/Kconfig"
+ source "board/nxp/imx952_frdm/Kconfig"
  source "board/toradex/smarc-imx95/Kconfig"
  source "board/toradex/verdin-imx95/Kconfig"
 -
 +source "board/cargt/imx93_00363/Kconfig"
  endif
- 
 diff --git a/board/cargt/common/Makefile b/board/cargt/common/Makefile
 new file mode 100644
 index 00000000000..62e3abed4b0
@@ -2843,7 +2842,7 @@ index 00000000000..d6b4c65a3c0
 +}
 diff --git a/board/cargt/common/mmc.c b/board/cargt/common/mmc.c
 new file mode 100644
-index 00000000000..8cd5079f962
+index 00000000000..00e4f3675fe
 --- /dev/null
 +++ b/board/cargt/common/mmc.c
 @@ -0,0 +1,49 @@
@@ -5722,7 +5721,7 @@ index 00000000000..64139d4659f
 +	mac_help_text);
 diff --git a/board/cargt/common/tcpc.c b/board/cargt/common/tcpc.c
 new file mode 100644
-index 00000000000..a12c10fbe92
+index 00000000000..523ad464954
 --- /dev/null
 +++ b/board/cargt/common/tcpc.c
 @@ -0,0 +1,1068 @@
@@ -11842,7 +11841,7 @@ index 00000000000..5ef00cb7469
 +};
 diff --git a/board/cargt/imx93_00363/imx93_00363.c b/board/cargt/imx93_00363/imx93_00363.c
 new file mode 100644
-index 00000000000..da743c12396
+index 00000000000..ecd14958217
 --- /dev/null
 +++ b/board/cargt/imx93_00363/imx93_00363.c
 @@ -0,0 +1,288 @@
@@ -12136,7 +12135,7 @@ index 00000000000..da743c12396
 +#endif /*CONFIG_FSL_FASTBOOT*/
 diff --git a/board/cargt/imx93_00363/spl-cargt.c b/board/cargt/imx93_00363/spl-cargt.c
 new file mode 100644
-index 00000000000..85ea365af37
+index 00000000000..39327916011
 --- /dev/null
 +++ b/board/cargt/imx93_00363/spl-cargt.c
 @@ -0,0 +1,361 @@
@@ -12503,7 +12502,7 @@ index 00000000000..85ea365af37
 +#endif
 diff --git a/include/configs/imx93_00363.h b/include/configs/imx93_00363.h
 new file mode 100644
-index 00000000000..1cab1452a30
+index 00000000000..2318d915635
 --- /dev/null
 +++ b/include/configs/imx93_00363.h
 @@ -0,0 +1,177 @@
@@ -12684,3 +12683,6 @@ index 00000000000..1cab1452a30
 +#endif
 +
 +#endif /* __IMX93_00363_H */
+-- 
+2.34.1
+

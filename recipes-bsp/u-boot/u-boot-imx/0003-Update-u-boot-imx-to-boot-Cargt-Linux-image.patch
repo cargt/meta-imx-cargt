@@ -1,16 +1,15 @@
-From 28a96f74527332298d9766e7d53cfc0388324fff Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Tim Carney <tim.carney@cargt.com>
 Date: Tue, 23 Sep 2025 17:08:14 -0500
 Subject: [PATCH] Update u-boot-imx to boot Cargt Linux image.
 
 Upstream-Status: Inappropriate [Cargt board specific]
 ---
-
- include/configs/imx93_00363.h |   15 ++++++++-------
+ include/configs/imx93_00363.h | 15 ++++++++-------
  1 file changed, 8 insertions(+), 7 deletions(-)
 
 diff --git a/include/configs/imx93_00363.h b/include/configs/imx93_00363.h
-index 1cab1452a30..8e8e3fd46c5 100644
+index 2318d915635..0fd94cf8ba3 100644
 --- a/include/configs/imx93_00363.h
 +++ b/include/configs/imx93_00363.h
 @@ -67,7 +67,7 @@
@@ -52,3 +51,6 @@ index 1cab1452a30..8e8e3fd46c5 100644
  		"mmc dev ${mmcdev}; if mmc rescan; then " \
  		   "if run loadbootscript; then " \
  			   "run bootscript; " \
+-- 
+2.34.1
+

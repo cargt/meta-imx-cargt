@@ -1,8 +1,8 @@
-From 67dd76cc0451dd5c13e6070faf5454e843c2ec9b Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Tim Carney <tim.carney@cargt.com>
 Date: Fri, 24 Jul 2026 11:39:56 -0500
-Subject: [PATCH 4/4] board: cargt: imx8mp_00377: vendor-neutral DDR dispatch
- with blank-EEPROM fail-safe bootstrap
+Subject: [PATCH] board: cargt: imx8mp_00377: vendor-neutral DDR dispatch with
+ blank-EEPROM fail-safe bootstrap
 
 New-batch 00377 OSM SOMs populated with Kingston B3221PM3BDGVIW-U
 (1 rank/CS, 17 row-address bits, full 4GB in one rank) failed DDR
@@ -1965,17 +1965,18 @@ index 00000000000..79f938f806b
 +    .fsp_table = { 4000, 400, 100, },
 +};
 diff --git a/board/cargt/imx8mp_00377/spl.c b/board/cargt/imx8mp_00377/spl.c
-index b089d8d539c..b589c01314c 100644
+index 35c2b2bf05d..d7a7cddfa67 100644
 --- a/board/cargt/imx8mp_00377/spl.c
 +++ b/board/cargt/imx8mp_00377/spl.c
-@@ -5,5 +5,6 @@
+@@ -4,6 +4,7 @@
+  *
   */
  
 +#include <cpu_func.h>
  #include <hang.h>
  #include <init.h>
  #include <log.h>
-@@ -62,6 +63,154 @@ int spl_board_boot_device(enum boot_device boot_dev_spl)
+@@ -61,6 +62,154 @@ int spl_board_boot_device(enum boot_device boot_dev_spl)
  
  extern struct dram_timing_info dram_timing;
  extern struct dram_timing_info dram_timing_ndm;
@@ -2130,7 +2131,7 @@ index b089d8d539c..b589c01314c 100644
  
  void spl_dram_init(void)
  {
-@@ -70,41 +219,124 @@ void spl_dram_init(void)
+@@ -69,41 +218,124 @@ void spl_dram_init(void)
  #if IS_ENABLED(CONFIG_CARGT_IMX8MP_00377_LPDDR4_TIMING_BY_EEPROM)
  	uint16_t dram_speed_mts = 0;
  	uint16_t dram_size_mb = 0;

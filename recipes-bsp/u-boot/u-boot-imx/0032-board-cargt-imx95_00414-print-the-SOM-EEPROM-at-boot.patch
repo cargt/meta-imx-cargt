@@ -1,4 +1,4 @@
-From 63df7139584a0d764229a47bc79b4fb81ad38d91 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Tim Carney <tim.carney@cargt.com>
 Date: Thu, 15 Oct 2026 11:29:52 -0500
 Subject: [PATCH] board: cargt: imx95_00414: print the SOM EEPROM at boot
@@ -24,7 +24,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  5 files changed, 36 insertions(+), 2 deletions(-)
 
 diff --git a/board/cargt/common/cargt_eeprom.c b/board/cargt/common/cargt_eeprom.c
-index 22e016c..9850f72 100644
+index 22e016c0c7d..9850f72b2db 100644
 --- a/board/cargt/common/cargt_eeprom.c
 +++ b/board/cargt/common/cargt_eeprom.c
 @@ -215,13 +215,18 @@ void cargt_eeprom_print_prod_info(struct cargt_eeprom *ep)
@@ -48,7 +48,7 @@ index 22e016c..9850f72 100644
  
  int cargt_eeprom_is_valid(struct cargt_eeprom *ep)
 diff --git a/board/cargt/common/cargt_eeprom.h b/board/cargt/common/cargt_eeprom.h
-index 6b5df99..d91fc0a 100644
+index 6b5df99c72f..d91fc0ad760 100644
 --- a/board/cargt/common/cargt_eeprom.h
 +++ b/board/cargt/common/cargt_eeprom.h
 @@ -61,7 +61,9 @@ struct __packed cargt_eeprom
@@ -63,7 +63,7 @@ index 6b5df99..d91fc0a 100644
  };
  
 diff --git a/board/cargt/imx95_00414/Makefile b/board/cargt/imx95_00414/Makefile
-index ef1b586..1dbfefb 100644
+index ef1b5864fa6..1dbfefb24d8 100644
 --- a/board/cargt/imx95_00414/Makefile
 +++ b/board/cargt/imx95_00414/Makefile
 @@ -8,6 +8,7 @@ obj-y += imx95_00414.o
@@ -75,7 +75,7 @@ index ef1b586..1dbfefb 100644
  
  ifdef CONFIG_SPL_BUILD
 diff --git a/board/cargt/imx95_00414/imx95_00414.c b/board/cargt/imx95_00414/imx95_00414.c
-index 61efc3f..c4802e7 100644
+index 61efc3f6094..c4802e70d13 100644
 --- a/board/cargt/imx95_00414/imx95_00414.c
 +++ b/board/cargt/imx95_00414/imx95_00414.c
 @@ -22,6 +22,7 @@
@@ -108,7 +108,7 @@ index 61efc3f..c4802e7 100644
  		board_late_mmc_env_init();
  
 diff --git a/include/configs/imx95_00414.h b/include/configs/imx95_00414.h
-index 0ab1113..e38b69f 100644
+index 0ab111381d4..e38b69f17c0 100644
 --- a/include/configs/imx95_00414.h
 +++ b/include/configs/imx95_00414.h
 @@ -148,4 +148,17 @@
