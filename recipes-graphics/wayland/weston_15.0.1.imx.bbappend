@@ -4,4 +4,10 @@
 # append is tied to the 15.0.1.imx version so a BSP update has to recheck it.
 FILESEXTRAPATHS:prepend := "${THISDIR}/weston:"
 
-SRC_URI += "file://0001-screen-share-transform-damage-to-output-coordinates-with-G2D.patch"
+# Show the on-screen keyboard (weston-keyboard) on touch-only boards. Weston
+# placed the input panel only for a seat with a keyboard, so with just a
+# touchscreen a focused text field never brought it up.
+SRC_URI += " \
+    file://0001-screen-share-transform-damage-to-output-coordinates-with-G2D.patch \
+    file://0002-desktop-shell-show-the-input-panel-on-seats-without-a-keyboard.patch \
+"

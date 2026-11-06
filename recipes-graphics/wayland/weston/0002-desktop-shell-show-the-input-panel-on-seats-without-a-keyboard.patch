@@ -1,0 +1,58 @@
+From 2e026d1b691afd6adabc038f6d180aa0c3e2be8e Mon Sep 17 00:00:00 2001
+From: Tim Carney <tim.carney@cargt.com>
+Date: Fri, 6 Nov 2026 11:37:10 -0600
+Subject: [PATCH] desktop-shell: show the input panel on seats without a
+ keyboard
+
+show_input_panel_surface() positions the input panel only for a seat
+whose keyboard has focus. A touch-only device has no keyboard, so
+weston_seat_get_keyboard() returns NULL, text input activates, and the
+panel never appears. Fall back to the output of the surface that
+activated text input.
+
+Upstream-Status: Pending
+---
+ desktop-shell/input-panel.c | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)
+
+diff --git a/desktop-shell/input-panel.c b/desktop-shell/input-panel.c
+index 9b5d3b20..e279e15a 100644
+--- a/desktop-shell/input-panel.c
++++ b/desktop-shell/input-panel.c
+@@ -88,6 +88,7 @@ show_input_panel_surface(struct input_panel_surface *ipsurf)
+ 	struct weston_seat *seat;
+ 	struct weston_surface *focus;
+ 	struct weston_coord_global pos;
++	bool placed = false;
+ 
+ 	if (!weston_surface_is_mapped(ipsurf->surface))
+ 		return;
+@@ -111,9 +112,25 @@ show_input_panel_surface(struct input_panel_surface *ipsurf)
+ 		weston_view_set_position(ipsurf->view, pos);
+ 		weston_view_move_to_layer(ipsurf->view,
+ 					  &shell->input_panel_layer.view_list);
++		placed = true;
+ 		break;
+ 	}
+ 
++	/* A touch-only device has no seat keyboard, so the loop above finds
++	 * no focus. Place the panel on the output of the surface that
++	 * activated text input instead. */
++	focus = shell->text_input.surface ?
++		weston_surface_get_main_surface(shell->text_input.surface) :
++		NULL;
++	if (!placed && focus && focus->output) {
++		ipsurf->output = focus->output;
++		if (calc_input_panel_position(ipsurf, &pos) == 0) {
++			weston_view_set_position(ipsurf->view, pos);
++			weston_view_move_to_layer(ipsurf->view,
++						  &shell->input_panel_layer.view_list);
++		}
++	}
++
+ 	if (ipsurf->anim)
+ 		weston_view_animation_destroy(ipsurf->anim);
+ 
+-- 
+2.34.1
+
