@@ -1,0 +1,349 @@
+From 1b1e2642a0d221bf71f59dbcf56be96e1f86f3e8 Mon Sep 17 00:00:00 2001
+From: Tim Carney <tim.carney@cargt.com>
+Date: Fri, 6 Nov 2026 11:58:33 -0600
+Subject: [PATCH] clients/keyboard: fit the keyboard to the display and use
+ Cargt colors
+
+weston-keyboard drew fixed 60x50 keys (a 720x200 block on any display)
+as black outlines on translucent white with 16 px labels. Size the keys
+from the output width, keeping the keyboard to at most 40% of the output
+height, and draw rounded keys in the Cargt brand colors: Kaitoke Green
+keys on a darker green background, Photon Orange Enter, Emerald Green
+for an active shift or symbols key, Electronic Mint for the key being
+pressed, and Light Gray labels on one baseline, scaled to the key. Use
+symbols for the backspace, tab and arrow keys, label the space bar, and
+replace the demo's preedit-style key with .com (and . on the numeric
+layout) for typing addresses.
+
+Upstream-Status: Inappropriate [Cargt branding]
+---
+ clients/keyboard.c | 175 ++++++++++++++++++++++++++++++++-------------
+ 1 file changed, 126 insertions(+), 49 deletions(-)
+
+diff --git a/clients/keyboard.c b/clients/keyboard.c
+index 49b94baa..e5f02e5f 100644
+--- a/clients/keyboard.c
++++ b/clients/keyboard.c
+@@ -26,6 +26,7 @@
+ 
+ #include <stdbool.h>
+ #include <stdint.h>
++#include <math.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+@@ -58,6 +59,8 @@ struct virtual_keyboard {
+ 	char *preferred_language;
+ 	char *surrounding_text;
+ 	uint32_t surrounding_cursor;
++	int32_t output_width;
++	int32_t output_height;
+ 	struct keyboard *keyboard;
+ 	bool toplevel;
+ 	bool overlay;
+@@ -111,9 +114,9 @@ static const struct key normal_keys[] = {
+ 	{ keytype_default, "i", "I", "8", 1},
+ 	{ keytype_default, "o", "O", "9", 1},
+ 	{ keytype_default, "p", "P", "0", 1},
+-	{ keytype_backspace, "<--", "<--", "<--", 2},
++	{ keytype_backspace, "⌫", "⌫", "⌫", 2},
+ 
+-	{ keytype_tab, "->|", "->|", "->|", 1},
++	{ keytype_tab, "⇥", "⇥", "⇥", 1},
+ 	{ keytype_default, "a", "A", "-", 1},
+ 	{ keytype_default, "s", "S", "@", 1},
+ 	{ keytype_default, "d", "D", "*", 1},
+@@ -138,12 +141,12 @@ static const struct key normal_keys[] = {
+ 	{ keytype_switch, "ABC", "abc", "ABC", 1},
+ 
+ 	{ keytype_symbols, "?123", "?123", "abc", 1},
+-	{ keytype_space, "", "", "", 5},
+-	{ keytype_arrow_up, "/\\", "/\\", "/\\", 1},
+-	{ keytype_arrow_left, "<", "<", "<", 1},
+-	{ keytype_arrow_right, ">", ">", ">", 1},
+-	{ keytype_arrow_down, "\\/", "\\/", "\\/", 1},
+-	{ keytype_style, "", "", "", 2}
++	{ keytype_space, "space", "space", "space", 5},
++	{ keytype_arrow_up, "▲", "▲", "▲", 1},
++	{ keytype_arrow_left, "◀", "◀", "◀", 1},
++	{ keytype_arrow_right, "▶", "▶", "▶", 1},
++	{ keytype_arrow_down, "▼", "▼", "▼", 1},
++	{ keytype_default, ".com", ".com", ".com", 2}
+ };
+ 
+ static const struct key numeric_keys[] = {
+@@ -157,15 +160,15 @@ static const struct key numeric_keys[] = {
+ 	{ keytype_default, "8", "8", "8", 1},
+ 	{ keytype_default, "9", "9", "9", 1},
+ 	{ keytype_default, "0", "0", "0", 1},
+-	{ keytype_backspace, "<--", "<--", "<--", 2},
++	{ keytype_backspace, "⌫", "⌫", "⌫", 2},
+ 
+-	{ keytype_space, "", "", "", 4},
++	{ keytype_space, "space", "space", "space", 4},
+ 	{ keytype_enter, "Enter", "Enter", "Enter", 2},
+-	{ keytype_arrow_up, "/\\", "/\\", "/\\", 1},
+-	{ keytype_arrow_left, "<", "<", "<", 1},
+-	{ keytype_arrow_right, ">", ">", ">", 1},
+-	{ keytype_arrow_down, "\\/", "\\/", "\\/", 1},
+-	{ keytype_style, "", "", "", 2}
++	{ keytype_arrow_up, "▲", "▲", "▲", 1},
++	{ keytype_arrow_left, "◀", "◀", "◀", 1},
++	{ keytype_arrow_right, "▶", "▶", "▶", 1},
++	{ keytype_arrow_down, "▼", "▼", "▼", 1},
++	{ keytype_default, ".", ".", ".", 2}
+ };
+ 
+ static const struct key arabic_keys[] = {
+@@ -181,7 +184,7 @@ static const struct key arabic_keys[] = {
+ 	{ keytype_default, "ح", "<", "۰", 1},
+ 	{ keytype_backspace, "-->", "-->", "-->", 2},
+ 
+-	{ keytype_tab, "->|", "->|", "->|", 1},
++	{ keytype_tab, "⇥", "⇥", "⇥", 1},
+ 	{ keytype_default, "ش", "ﹺ", "ﹼ", 1},
+ 	{ keytype_default, "س", "ﹴ", "!", 1},
+ 	{ keytype_default, "ي", "[", "@", 1},
+@@ -255,8 +258,23 @@ static const char *style_labels[] = {
+ 	"incorrect"
+ };
+ 
+-static const double key_width = 60;
+-static const double key_height = 50;
++/* Key size in pixels. keyboard_resize() sets it from the output width so
++ * the keyboard spans the display; 60x50 until the output is known. */
++static double key_width = 60;
++static double key_height = 50;
++
++/* Cargt brand colors (Cargt Brand Guidelines, May 2026) */
++#define KEY_FONT "sans-serif"
++#define RGB(hex) ((hex) >> 16 & 0xff) / 255.0, ((hex) >> 8 & 0xff) / 255.0, ((hex) & 0xff) / 255.0
++#define COLOR_BACKGROUND	0x001c17	/* Kaitoke Green, darkened */
++#define COLOR_KEY		0x1f6355	/* Kaitoke Green, lightened */
++#define COLOR_KEY_FUNCTION	0x004437	/* Kaitoke Green */
++#define COLOR_KEY_ACTION	0xff7a00	/* Photon Orange */
++#define COLOR_KEY_ACTIVE	0x00ac69	/* Emerald Green */
++#define COLOR_KEY_PRESSED	0x39f2ae	/* Electronic Mint */
++#define COLOR_LABEL		0xf7f9fa	/* Light Gray */
++#define COLOR_LABEL_DARK	0x002a22
++#define COLOR_LABEL_DIM		0x9fa4aa	/* Mid Gray */
+ 
+ enum keyboard_state {
+ 	KEYBOARD_STATE_DEFAULT,
+@@ -270,6 +288,7 @@ struct keyboard {
+ 	struct widget *widget;
+ 
+ 	enum keyboard_state state;
++	const struct key *pressed;
+ };
+ 
+ static void __attribute__ ((format (printf, 1, 2)))
+@@ -303,6 +322,17 @@ label_from_key(struct keyboard *keyboard,
+ 	return "";
+ }
+ 
++static void
++rounded_rectangle(cairo_t *cr, double x, double y, double w, double h, double r)
++{
++	cairo_new_sub_path(cr);
++	cairo_arc(cr, x + w - r, y + r, r, -M_PI / 2, 0);
++	cairo_arc(cr, x + w - r, y + h - r, r, 0, M_PI / 2);
++	cairo_arc(cr, x + r, y + h - r, r, M_PI / 2, M_PI);
++	cairo_arc(cr, x + r, y + r, r, M_PI, 3 * M_PI / 2);
++	cairo_close_path(cr);
++}
++
+ static void
+ draw_key(struct keyboard *keyboard,
+ 	 const struct key *key,
+@@ -312,30 +342,56 @@ draw_key(struct keyboard *keyboard,
+ {
+ 	const char *label;
+ 	cairo_text_extents_t extents;
++	cairo_font_extents_t font;
++	double gap = key_height * 0.08;
++	double x = col * key_width + gap / 2;
++	double y = row * key_height + gap / 2;
++	double w = key->width * key_width - gap;
++	double h = key_height - gap;
++	uint32_t fill, text = COLOR_LABEL;
++
++	switch (key->key_type) {
++	case keytype_default:
++		fill = COLOR_KEY;
++		break;
++	case keytype_space:
++		fill = COLOR_KEY;
++		text = COLOR_LABEL_DIM;
++		break;
++	case keytype_enter:
++		fill = COLOR_KEY_ACTION;
++		text = COLOR_LABEL_DARK;
++		break;
++	case keytype_switch:
++		fill = keyboard->state == KEYBOARD_STATE_UPPERCASE ?
++			COLOR_KEY_ACTIVE : COLOR_KEY_FUNCTION;
++		break;
++	case keytype_symbols:
++		fill = keyboard->state == KEYBOARD_STATE_SYMBOLS ?
++			COLOR_KEY_ACTIVE : COLOR_KEY_FUNCTION;
++		break;
++	default:
++		fill = COLOR_KEY_FUNCTION;
++		break;
++	}
++	if (key == keyboard->pressed) {
++		fill = COLOR_KEY_PRESSED;
++		text = COLOR_LABEL_DARK;
++	}
+ 
+ 	cairo_save(cr);
+-	cairo_rectangle(cr,
+-			col * key_width, row * key_height,
+-			key->width * key_width, key_height);
+-	cairo_clip(cr);
+ 
+-	/* Paint frame */
+-	cairo_rectangle(cr,
+-			col * key_width, row * key_height,
+-			key->width * key_width, key_height);
+-	cairo_set_line_width(cr, 3);
+-	cairo_stroke(cr);
++	rounded_rectangle(cr, x, y, w, h, h * 0.18);
++	cairo_set_source_rgb(cr, RGB(fill));
++	cairo_fill(cr);
+ 
+-	/* Paint text */
+ 	label = label_from_key(keyboard, key);
+ 	cairo_text_extents(cr, label, &extents);
+-
+-	cairo_translate(cr,
+-			col * key_width,
+-			row * key_height);
+-	cairo_translate(cr,
+-			(key->width * key_width - extents.width) / 2,
+-			(key_height - extents.y_bearing) / 2);
++	cairo_font_extents(cr, &font);
++	cairo_move_to(cr,
++		      x + (w - extents.width) / 2 - extents.x_bearing,
++		      y + (h + font.ascent - font.descent) / 2);
++	cairo_set_source_rgb(cr, RGB(text));
+ 	cairo_show_text(cr, label);
+ 
+ 	cairo_restore(cr);
+@@ -357,6 +413,23 @@ get_current_layout(struct virtual_keyboard *keyboard)
+ 	}
+ }
+ 
++/* Fits the keys to the output width, keeping the keyboard to at most 40%
++ * of the output height, and resizes the window to the layout. */
++static void
++keyboard_resize(struct virtual_keyboard *keyboard, const struct layout *layout)
++{
++	if (keyboard->output_width > 0 && keyboard->output_height > 0) {
++		key_width = (double)keyboard->output_width / layout->columns;
++		key_height = key_width * 0.75;
++		if (key_height * layout->rows > keyboard->output_height * 0.4)
++			key_height = keyboard->output_height * 0.4 / layout->rows;
++	}
++
++	window_schedule_resize(keyboard->keyboard->window,
++			       layout->columns * key_width,
++			       layout->rows * key_height);
++}
++
+ static void
+ redraw_handler(struct widget *widget, void *data)
+ {
+@@ -377,20 +450,19 @@ redraw_handler(struct widget *widget, void *data)
+ 	cairo_rectangle(cr, allocation.x, allocation.y, allocation.width, allocation.height);
+ 	cairo_clip(cr);
+ 
+-	cairo_select_font_face(cr, "sans-serif", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
+-	cairo_set_font_size(cr, 16);
++	cairo_select_font_face(cr, KEY_FONT, CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
++	cairo_set_font_size(cr, key_height * 0.36);
+ 
+ 	cairo_translate(cr, allocation.x, allocation.y);
+ 
+ 	cairo_set_operator(cr, CAIRO_OPERATOR_SOURCE);
+-	cairo_set_source_rgba(cr, 1, 1, 1, 0.75);
++	cairo_set_source_rgb(cr, RGB(COLOR_BACKGROUND));
+ 	cairo_rectangle(cr, 0, 0, layout->columns * key_width, layout->rows * key_height);
+ 	cairo_paint(cr);
+ 
+ 	cairo_set_operator(cr, CAIRO_OPERATOR_OVER);
+ 
+ 	for (i = 0; i < layout->count; ++i) {
+-		cairo_set_source_rgb(cr, 0, 0, 0);
+ 		draw_key(keyboard, &layout->keys[i], cr, row, col);
+ 		col += layout->keys[i].width;
+ 		if (col >= layout->columns) {
+@@ -693,6 +765,8 @@ button_handler(struct widget *widget,
+ 	for (i = 0; i < layout->count; ++i) {
+ 		col -= layout->keys[i].width;
+ 		if (col < 0) {
++			keyboard->pressed = state == WL_POINTER_BUTTON_STATE_PRESSED ?
++				&layout->keys[i] : NULL;
+ 			keyboard_handle_key(keyboard, time, &layout->keys[i], input, state);
+ 			break;
+ 		}
+@@ -723,6 +797,8 @@ touch_handler(struct input *input, uint32_t time,
+ 	for (i = 0; i < layout->count; ++i) {
+ 		col -= layout->keys[i].width;
+ 		if (col < 0) {
++			keyboard->pressed = state == WL_POINTER_BUTTON_STATE_PRESSED ?
++				&layout->keys[i] : NULL;
+ 			keyboard_handle_key(keyboard, time,
+ 					    &layout->keys[i], input, state);
+ 			break;
+@@ -824,9 +900,7 @@ handle_commit_state(void *data,
+ 	if (keyboard->surrounding_text)
+ 		dbg("Surrounding text updated: %s\n", keyboard->surrounding_text);
+ 
+-	window_schedule_resize(keyboard->keyboard->window,
+-			       layout->columns * key_width,
+-			       layout->rows * key_height);
++	keyboard_resize(keyboard, layout);
+ 
+ 	zwp_input_method_context_v1_language(context,
+ 					     keyboard->serial,
+@@ -905,9 +979,7 @@ input_method_activate(void *data,
+ 
+ 	layout = get_current_layout(keyboard);
+ 
+-	window_schedule_resize(keyboard->keyboard->window,
+-			       layout->columns * key_width,
+-			       layout->rows * key_height);
++	keyboard_resize(keyboard, layout);
+ 
+ 	zwp_input_method_context_v1_language(context,
+ 					     keyboard->serial,
+@@ -979,6 +1051,13 @@ static void
+ display_output_handler(struct output *output, void *data) {
+ 	struct virtual_keyboard *keyboard = data;
+ 	const char *type = getenv("WESTON_KEYBOARD_SURFACE_TYPE");
++	struct rectangle allocation;
++
++	output_get_allocation(output, &allocation);
++	keyboard->output_width = allocation.width;
++	keyboard->output_height = allocation.height;
++	if (keyboard->keyboard)
++		keyboard_resize(keyboard, get_current_layout(keyboard));
+ 
+ 	if (type && strcasecmp("overlay", type) == 0) {
+ 		if (!keyboard->overlay)
+@@ -1018,9 +1097,7 @@ keyboard_create(struct virtual_keyboard *virtual_keyboard)
+ 	widget_set_touch_down_handler(keyboard->widget, touch_down_handler);
+ 	widget_set_touch_up_handler(keyboard->widget, touch_up_handler);
+ 
+-	window_schedule_resize(keyboard->window,
+-			       layout->columns * key_width,
+-			       layout->rows * key_height);
++	keyboard_resize(virtual_keyboard, layout);
+ 
+ 	display_set_output_configure_handler(virtual_keyboard->display,
+ 					     display_output_handler);
+-- 
+2.34.1
+
