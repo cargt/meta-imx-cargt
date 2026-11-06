@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start</title>
+<style>
+  /* Start page for cargt-webkit-browser: an address box for the on-screen
+     keyboard and a few shortcuts. Cargt brand colors. */
+  :root { --kaitoke: #004437; --deep: #002a22; --mint: #39f2ae; --light: #f7f9fa; --gray: #9fa4aa; --orange: #ff7a00; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--kaitoke); color: var(--light); font-family: "DejaVu Sans", sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 48px 32px; }
+  h1 { margin: 0 0 24px; font-size: 32px; font-weight: 700; }
+  form { display: flex; gap: 12px; }
+  input { flex: 1; min-width: 0; font: inherit; font-size: 28px; padding: 14px 18px; color: var(--deep);
+    background: var(--light); border: 3px solid transparent; border-radius: 12px; outline: none; }
+  input:focus { border-color: var(--mint); }
+  button { font: inherit; font-size: 28px; font-weight: 700; padding: 14px 28px; color: var(--deep);
+    background: var(--orange); border: 0; border-radius: 12px; }
+  .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .links a { font-size: 22px; color: var(--light); text-decoration: none; padding: 12px 20px;
+    background: var(--deep); border-radius: 12px; }
+  p { margin-top: 32px; font-size: 18px; color: var(--gray); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Where to?</h1>
+  <form id="go">
+    <input id="address" type="text" inputmode="url" autocomplete="off" autocapitalize="off"
+           spellcheck="false" placeholder="Type an address or search">
+    <button type="submit">Go</button>
+  </form>
+  <div class="links">
+    <a href="https://www.cargt.com/">cargt.com</a>
+    <a href="https://m.youtube.com/">YouTube</a>
+    <a href="https://en.m.wikipedia.org/">Wikipedia</a>
+  </div>
+  <p>Tap the browser icon in the top bar to come back here.</p>
+</main>
+<script>
+  // An address with a dot and no spaces opens as a site (https:// if no
+  // scheme); anything else is a search.
+  document.getElementById('go').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const text = document.getElementById('address').value.trim();
+    if (!text)
+      return;
+    if (/^[a-z][a-z0-9+.-]*:\/\//i.test(text))
+      location.href = text;
+    else if (/^[^\s]+\.[^\s]+$/.test(text))
+      location.href = 'https://' + text;
+    else
+      location.href = 'https://duckduckgo.com/?q=' + encodeURIComponent(text);
+  });
+</script>
+</body>
+</html>
