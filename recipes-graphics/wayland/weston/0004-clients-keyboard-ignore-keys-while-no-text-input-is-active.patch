@@ -1,0 +1,37 @@
+From 7ec864f24c1ed678ba30bfd6616c93a7337f736a Mon Sep 17 00:00:00 2001
+From: Tim Carney <tim.carney@cargt.com>
+Date: Fri, 6 Nov 2026 13:09:08 -0600
+Subject: [PATCH] clients/keyboard: ignore keys while no text input is active
+
+The input method context and preedit string are only set up on
+activate. If weston-keyboard starts while a text input is already
+active (for example after it is restarted), Weston still shows its
+panel, and the first key press appends to a NULL preedit string and
+crashes the keyboard. Weston relaunches it and the next key press
+crashes it again. Ignore key presses until a text input activates the
+keyboard.
+
+Upstream-Status: Pending
+---
+ clients/keyboard.c | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/clients/keyboard.c b/clients/keyboard.c
+index e5f02e5f..8d64dbe2 100644
+--- a/clients/keyboard.c
++++ b/clients/keyboard.c
+@@ -611,6 +611,11 @@ keyboard_handle_key(struct keyboard *keyboard, uint32_t time, const struct key *
+ {
+ 	const char *label = NULL;
+ 
++	/* No text input is active for this keyboard yet (it started while one
++	 * was already active, so it never got activate): nothing to type into. */
++	if (!keyboard->keyboard->context)
++		return;
++
+ 	switch(keyboard->state) {
+ 	case KEYBOARD_STATE_DEFAULT :
+ 		label = key->label;
+-- 
+2.34.1
+

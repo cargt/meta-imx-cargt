@@ -12,4 +12,5 @@ SRC_URI += " \
     file://0001-screen-share-transform-damage-to-output-coordinates-with-G2D.patch \
     file://0002-desktop-shell-show-the-input-panel-on-seats-without-a-keyboard.patch \
     file://0003-clients-keyboard-fit-the-keyboard-to-the-display-and-use-Cargt-colors.patch \
+    file://0004-clients-keyboard-ignore-keys-while-no-text-input-is-active.patch \
 "
