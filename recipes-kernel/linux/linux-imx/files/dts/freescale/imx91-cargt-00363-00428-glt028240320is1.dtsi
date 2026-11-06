@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: (GPL-2.0+ OR MIT)
 /*
  * Copyright 2022 NXP
+ * Copyright 2026 Cargt Inc.
  */
 
 / {
@@ -37,7 +38,6 @@
 	};
 };
 
-
 &lpuart2 {
 	status = "disabled";
 };
@@ -56,12 +56,12 @@
 		pinctrl-0 = <&pinctrl_touch_io>;
 		interrupt-parent = <&gpio2>;
 		interrupts = <8 IRQ_TYPE_EDGE_FALLING>;
-        touchscreen-size-x = <240>;
-        touchscreen-size-y = <320>;
+		touchscreen-size-x = <240>;
+		touchscreen-size-y = <320>;
 		touchscreen-inverted-y;
 		touchscreen-swapped-x-y; /* the panel runs landscape (320x240) */
 		wakeup-source;
-      };
+	};
 };
 
 &iomuxc {
@@ -71,7 +71,7 @@
 			MX91_PAD_GPIO_IO13__LPSPI8_SIN      0x3fe
 			MX91_PAD_GPIO_IO14__LPSPI8_SOUT     0x3fe
 			MX91_PAD_GPIO_IO15__LPSPI8_SCK      0x3fe
-            MX91_PAD_UART2_TXD__GPIO1_IO7       0x3fe // Data Command Switch
+			MX91_PAD_UART2_TXD__GPIO1_IO7       0x3fe // Data Command Switch
 		>;
 	};
 
@@ -89,7 +89,7 @@
 
 	pinctrl_touch_io: touchiogrp {
 		fsl,pins = <
-			MX91_PAD_UART2_RXD__GPIO1_IO6		0x3fe // touch RST: input-only (mikroBUS RX), held released on the 00379
+			MX91_PAD_UART2_RXD__GPIO1_IO6		0x3fe // touch RST: mikroBUS RX pad, left as an input (not driven)
 			MX91_PAD_GPIO_IO08__GPIO2_IO8		0x3fe // INT
 		>;
 	};
