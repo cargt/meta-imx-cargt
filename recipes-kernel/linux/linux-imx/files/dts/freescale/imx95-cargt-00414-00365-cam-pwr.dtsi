@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * Copyright 2026 Cargt
+ *
+ * CAM_PWR on the 00414 + 00365: pca9555 P07, level-shifted by the TXU0104
+ * (U47) to pin 17 (POWER-EN) of both 22-pin camera connectors, J21 and J22.
+ * It is a regulator so that two sensors can share it: the regulator core
+ * reference-counts it, which a reset GPIO claimed by each sensor could not
+ * do.
+ */
+
+/ {
+	reg_cam_pwr: regulator-cam-pwr {
+		compatible = "regulator-fixed";
+		regulator-name = "CAM_PWR";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		gpio = <&pca9555_20 7 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		startup-delay-us = <10000>;
+	};
+};
