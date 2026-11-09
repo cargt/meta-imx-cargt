@@ -24,6 +24,8 @@
 	vl53l9cx: tof-sensor {
 		compatible = "st,vl53l9cx";
 		vdd-supply = <&reg_cam_pwr>;
+		/* I2C_A: only to start and stop the stream, no client is bound */
+		i2c-bus = <&lpi2c2>;
 
 		port {
 			vl53l9cx_ep: endpoint {
