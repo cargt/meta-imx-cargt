@@ -1,6 +1,12 @@
 FILESEXTRAPATHS:prepend := "${THISDIR}/${BPN}/files:"
 FILESEXTRAPATHS:prepend := "${THISDIR}/${BPN}:"
 
+# linux-imx sets LOCALVERSION ("-2.0.0") but not KERNEL_LOCALVERSION, which
+# kernel.bbclass saves for make-mod-scripts. Without this, make-mod-scripts
+# regenerates kernel.release without the suffix and every external module
+# gets a vermagic the kernel rejects.
+KERNEL_LOCALVERSION = "${LOCALVERSION}"
+
 # Standalone device tree source files, extracted out of the numbered patches
 # below so they get real git history/diffs instead of being buried in patch
 # hunks. Installed into the kernel source tree after all patches have applied
