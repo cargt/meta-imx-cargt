@@ -46,6 +46,7 @@ SRC_URI += " \
             file://dts/freescale/imx93-cargt-00363-00365-glt028240320is1.dtsi \
             file://dts/freescale/imx95-cargt-00414-osm-som.dts \
             file://dts/freescale/imx95-cargt-00414-00365.dts \
+            file://dts/freescale/imx95-cargt-00414-00365-cam-pwr.dtsi \
             file://dts/freescale/imx95-cargt-00414-00365-os08a20-common.dtsi \
             file://dts/freescale/imx95-cargt-00414-00365-os08a20-csi-a.dtsi \
             file://dts/freescale/imx95-cargt-00414-00365-os08a20-csi-b.dtsi \
