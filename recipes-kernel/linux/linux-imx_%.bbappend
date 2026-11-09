@@ -26,6 +26,7 @@ SRC_URI += " \
             file://dts/freescale/imx93-cargt-00363-00365-glt0557201280is1.dtsi \
             file://dts/freescale/imx93-cargt-00363-00365-glt1011280800is1.dts \
             file://dts/freescale/imx93-cargt-00363-00365-glt1011280800is1.dtsi \
+            file://dts/freescale/imx93-cargt-00363-00365-vl53l9cx.dts \
             file://dts/freescale/imx93-cargt-00363-osm-som.dts \
             file://dts/freescale/imx93-cargt-00363-00428.dts \
             file://dts/freescale/imx93-cargt-00363-00428-glt028240320is1.dts \
@@ -90,6 +91,7 @@ do_patch:append() {
     for dtb in imx93-cargt-00363-00365-rpmsg.dtb imx93-cargt-00363-00365-glt0557201280is1-rpmsg.dtb \
                imx93-cargt-00363-00365-glt1011280800is1-rpmsg.dtb \
                imx93-cargt-00363-00428-rpmsg.dtb imx93-cargt-00363-00428-glt0557201280is1-rpmsg.dtb \
+               imx93-cargt-00363-00365-vl53l9cx.dtb \
                imx95-cargt-00414-osm-som.dtb imx95-cargt-00414-00365.dtb \
                imx95-cargt-00414-00365-glt0557201280is1.dtb \
                imx95-cargt-00414-00365-glt1011280800is1.dtb \
