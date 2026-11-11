@@ -51,6 +51,8 @@ SRC_URI += " \
             file://dts/imx93-cargt-00359.dts \
             file://dts/imx91-cargt-00363-00365.dts \
             file://dts/imx91-cargt-00363-00365-u-boot.dtsi \
+            file://dts/imx91-cargt-00363-00428.dts \
+            file://dts/imx91-cargt-00363-00428-u-boot.dtsi \
             file://dts/imx91-cargt-00363-osm-som.dts \
             file://dts/imx91-cargt-00363-osm-som-u-boot.dtsi \
             file://dts/imx95-cargt-00414-00365.dts \
@@ -64,6 +66,7 @@ SRC_URI += " \
 SRC_URI += " \
             file://configs/imx8mp-cargt-00377-00365_defconfig \
             file://configs/imx91-cargt-00363-00365_defconfig \
+            file://configs/imx91-cargt-00363-00428_defconfig \
             file://configs/imx91-cargt-00363-osm-som_defconfig \
             file://configs/imx93-cargt-00324-00326_defconfig \
             file://configs/imx93-cargt-00359-00406_defconfig \
