@@ -78,13 +78,6 @@ PACKAGECONFIG:append:pn-pulseaudio = " autospawn-for-root"
 PACKAGECONFIG:append:mx93-nxp-bsp:pn-qtbase = " gles2"
 PACKAGECONFIG:remove:mx93-nxp-bsp:pn-qtbase = "no-opengl linuxfb"
 
-# meta-swupdate's recipes-graphics/lvgl/lvgl_%.bbappend unconditionally does
-# `PACKAGECONFIG += "fbdev gridnav"`. That's meant for the upstream meta-oe
-# lvgl_9.4.0 recipe (which defines those PACKAGECONFIG flags), but the
-# wildcard also matches our own, unrelated lvgl_9.2.1.bb here, which defines
-# neither -- failing do_configure's invalid-packageconfig QA check.
-PACKAGECONFIG:remove:pn-lvgl = "fbdev gridnav"
-
 # i.MX 91 has no GPU and no standard display interface, so every i.MX 91 board
 # is treated as headless: wayland, opengl, vulkan and x11 are all stripped,
 # which keeps Weston and Mesa out of the images. A small SPI panel such as the
