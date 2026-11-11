@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0+
 /*
- * Copyright 2025 Cargt Inc.
+ * Copyright 2026 Cargt Inc.
  */
 
 #include "imx91-cargt-00363-osm-som-u-boot.dtsi"
