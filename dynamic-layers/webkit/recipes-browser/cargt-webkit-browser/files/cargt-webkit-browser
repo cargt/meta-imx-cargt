@@ -11,6 +11,14 @@
 url=${1:-file:///usr/share/cargt-webkit-browser/start.html}
 minibrowser=/usr/libexec/wpe-webkit-2.0/MiniBrowser
 
+# On Vivante GPUs (galcore), WebKit's Skia GPU painting makes the GPU hit an
+# MMU fault that galcore 6.4.11 never recovers from, and the whole display
+# freezes. Paint on the CPU instead; compositing still uses the GPU. Set
+# WEBKIT_SKIA_ENABLE_CPU_RENDERING=0 to go back to GPU painting.
+if [ -e /dev/galcore ]; then
+    export WEBKIT_SKIA_ENABLE_CPU_RENDERING=${WEBKIT_SKIA_ENABLE_CPU_RENDERING:-1}
+fi
+
 if [ -x "$minibrowser" ]; then
     exec "$minibrowser" --maximized "$url"
 fi
