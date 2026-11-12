@@ -4,6 +4,8 @@ inherit systemd
 SYSTEMD_AUTO_ENABLE = "enable"
 SYSTEMD_SERVICE:${PN} = "nodejs.service"
 
+S = "${UNPACKDIR}"
+
 SRC_URI:append = " file://nodejs.service \
                    file://main.js \
                    "

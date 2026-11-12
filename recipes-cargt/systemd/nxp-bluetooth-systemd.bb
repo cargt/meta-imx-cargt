@@ -4,6 +4,8 @@ inherit systemd
 SYSTEMD_AUTO_ENABLE = "enable"
 SYSTEMD_SERVICE:${PN} = "nxp-bluetooth.service"
 
+S = "${UNPACKDIR}"
+
 SRC_URI:append = " file://nxp-bluetooth.service file://nxp-bluetooth.conf "
 # bluetoothctl and bluetoothd power the controller on
 RDEPENDS:${PN} = "bluez5"

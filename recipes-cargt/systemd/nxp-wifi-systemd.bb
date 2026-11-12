@@ -4,6 +4,8 @@ inherit systemd
 SYSTEMD_AUTO_ENABLE = "enable"
 SYSTEMD_SERVICE:${PN} = "nxp-wifi.service"
 
+S = "${UNPACKDIR}"
+
 SRC_URI:append = " file://nxp-wifi.service "
 FILES:${PN} = "${systemd_unitdir}/system/nxp-wifi.service"
 
