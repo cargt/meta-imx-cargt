@@ -1,4 +1,4 @@
-From 69ec3f0b473c0d2fea03a6f32ae07639a1aef75e Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Tim Carney <tim.carney@cargt.com>
 Date: Fri, 6 Nov 2026 13:03:13 -0600
 Subject: [PATCH] wl: reactivate text input v1 after the compositor deactivates
@@ -9,15 +9,17 @@ input method context. The web view has one context, so the next
 notify_focus_in() matched it and returned early: after the compositor
 sent leave (an input method restart, or another client activating text
 input), focusing a text field never activated text input or showed the
-on-screen keyboard again. Clear the context on leave.
+on-screen keyboard again. Clear the context on leave, and have
+text_input_keysym() check for it like the other handlers, so a keysym
+that arrives after leave is ignored instead of crashing.
 
 Upstream-Status: Pending
 ---
- platform/wayland/cog-im-context-wl-v1.c | 5 +++++
- 1 file changed, 5 insertions(+)
+ platform/wayland/cog-im-context-wl-v1.c | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
 
 diff --git a/platform/wayland/cog-im-context-wl-v1.c b/platform/wayland/cog-im-context-wl-v1.c
-index e7ce8f6..4792dfc 100644
+index e7ce8f6..3803945 100644
 --- a/platform/wayland/cog-im-context-wl-v1.c
 +++ b/platform/wayland/cog-im-context-wl-v1.c
 @@ -259,6 +259,11 @@ text_input_leave(void *data, struct zwp_text_input_v1 *text_input)
@@ -32,6 +34,15 @@ index e7ce8f6..4792dfc 100644
  }
  
  static xkb_mod_mask_t
+@@ -438,7 +443,7 @@ text_input_keysym(void *data,
+                   uint32_t state,
+                   uint32_t modifiers)
+ {
+-    if (!wl_text_input.view_backend)
++    if (!wl_text_input.view_backend || !wl_text_input.context)
+         return;
+ 
+     CogIMContextWlV1Private *priv = PRIV(wl_text_input.context);
 -- 
 2.34.1
 
