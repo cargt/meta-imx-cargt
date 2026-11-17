@@ -1,7 +1,9 @@
 # WebKit features a Cargt image doesn't need, left out to save flash (speech
 # synthesis alone pulls in 27 MB of flite). Video, audio and Media Source
-# stay. To build them back in, set CARGT_WEBKIT_TRIM = "" in local.conf.
-CARGT_WEBKIT_TRIM ?= "accessibility avif gamepad jpegxl libbacktrace mediastream remote-inspector speech-synthesis spellcheck sysprof"
+# stay. To build them back in, set CARGT_WEBKIT_TRIM = "" in local.conf; that
+# also drops reduce-size. webdriver has no PACKAGECONFIG in the 2.52 recipe,
+# but meta-webkit turns it on by default from 2.54.
+CARGT_WEBKIT_TRIM ?= "accessibility avif gamepad jpegxl libbacktrace mediastream remote-inspector speech-synthesis spellcheck sysprof webdriver"
 PACKAGECONFIG:remove = "${CARGT_WEBKIT_TRIM}"
 PACKAGECONFIG:append = "${@' reduce-size' if d.getVar('CARGT_WEBKIT_TRIM') else ''}"
 

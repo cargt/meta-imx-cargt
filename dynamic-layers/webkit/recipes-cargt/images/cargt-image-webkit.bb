@@ -1,6 +1,10 @@
 SUMMARY = "cargt-image-dev with the WPE WebKit browser"
 LICENSE = "MIT"
 
+# No debug-symbols rootfs by default (cargt-image-dev turns it on, and with
+# WebKit it is very large); IMAGE_GEN_DEBUGFS = "1" in local.conf still builds one.
+IMAGE_GEN_DEBUGFS ?= "0"
+
 require recipes-cargt/images/cargt-image-dev.bb
 
 export IMAGE_BASENAME = "cargt-image-webkit"
