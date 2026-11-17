@@ -1,4 +1,4 @@
-From 1b1e2642a0d221bf71f59dbcf56be96e1f86f3e8 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Tim Carney <tim.carney@cargt.com>
 Date: Fri, 6 Nov 2026 11:58:33 -0600
 Subject: [PATCH] clients/keyboard: fit the keyboard to the display and use
@@ -15,13 +15,20 @@ symbols for the backspace, tab and arrow keys, label the space bar, and
 replace the demo's preedit-style key with .com (and . on the numeric
 layout) for typing addresses.
 
+The labels use DejaVu Sans, which has the backspace, tab and arrow
+symbols; Liberation Sans doesn't, and cairo's toy font API doesn't fall
+back per glyph. With several outputs, the keys are sized for the
+narrowest one so the keyboard fits wherever the panel goes. Any release
+clears the pressed-key highlight, so sliding off a key before lifting
+doesn't leave it lit.
+
 Upstream-Status: Inappropriate [Cargt branding]
 ---
- clients/keyboard.c | 175 ++++++++++++++++++++++++++++++++-------------
- 1 file changed, 126 insertions(+), 49 deletions(-)
+ clients/keyboard.c | 187 +++++++++++++++++++++++++++++++++------------
+ 1 file changed, 138 insertions(+), 49 deletions(-)
 
 diff --git a/clients/keyboard.c b/clients/keyboard.c
-index 49b94baa..e5f02e5f 100644
+index 49b94baa..c99e319a 100644
 --- a/clients/keyboard.c
 +++ b/clients/keyboard.c
 @@ -26,6 +26,7 @@
@@ -104,7 +111,7 @@ index 49b94baa..e5f02e5f 100644
  	{ keytype_default, "ش", "ﹺ", "ﹼ", 1},
  	{ keytype_default, "س", "ﹴ", "!", 1},
  	{ keytype_default, "ي", "[", "@", 1},
-@@ -255,8 +258,23 @@ static const char *style_labels[] = {
+@@ -255,8 +258,26 @@ static const char *style_labels[] = {
  	"incorrect"
  };
  
@@ -116,7 +123,10 @@ index 49b94baa..e5f02e5f 100644
 +static double key_height = 50;
 +
 +/* Cargt brand colors (Cargt Brand Guidelines, May 2026) */
-+#define KEY_FONT "sans-serif"
++/* DejaVu Sans has the key glyphs (U+232B, U+21E5, U+25C0, U+25B6); Liberation
++ * Sans, weston's default font, doesn't, and cairo's toy font API doesn't fall
++ * back per glyph. weston RRECOMMENDS ttf-dejavu-sans for this. */
++#define KEY_FONT "DejaVu Sans"
 +#define RGB(hex) ((hex) >> 16 & 0xff) / 255.0, ((hex) >> 8 & 0xff) / 255.0, ((hex) & 0xff) / 255.0
 +#define COLOR_BACKGROUND	0x001c17	/* Kaitoke Green, darkened */
 +#define COLOR_KEY		0x1f6355	/* Kaitoke Green, lightened */
@@ -130,7 +140,7 @@ index 49b94baa..e5f02e5f 100644
  
  enum keyboard_state {
  	KEYBOARD_STATE_DEFAULT,
-@@ -270,6 +288,7 @@ struct keyboard {
+@@ -270,6 +291,7 @@ struct keyboard {
  	struct widget *widget;
  
  	enum keyboard_state state;
@@ -138,7 +148,7 @@ index 49b94baa..e5f02e5f 100644
  };
  
  static void __attribute__ ((format (printf, 1, 2)))
-@@ -303,6 +322,17 @@ label_from_key(struct keyboard *keyboard,
+@@ -303,6 +325,17 @@ label_from_key(struct keyboard *keyboard,
  	return "";
  }
  
@@ -156,7 +166,7 @@ index 49b94baa..e5f02e5f 100644
  static void
  draw_key(struct keyboard *keyboard,
  	 const struct key *key,
-@@ -312,30 +342,56 @@ draw_key(struct keyboard *keyboard,
+@@ -312,30 +345,56 @@ draw_key(struct keyboard *keyboard,
  {
  	const char *label;
  	cairo_text_extents_t extents;
@@ -231,7 +241,7 @@ index 49b94baa..e5f02e5f 100644
  	cairo_show_text(cr, label);
  
  	cairo_restore(cr);
-@@ -357,6 +413,23 @@ get_current_layout(struct virtual_keyboard *keyboard)
+@@ -357,6 +416,23 @@ get_current_layout(struct virtual_keyboard *keyboard)
  	}
  }
  
@@ -255,7 +265,7 @@ index 49b94baa..e5f02e5f 100644
  static void
  redraw_handler(struct widget *widget, void *data)
  {
-@@ -377,20 +450,19 @@ redraw_handler(struct widget *widget, void *data)
+@@ -377,20 +453,19 @@ redraw_handler(struct widget *widget, void *data)
  	cairo_rectangle(cr, allocation.x, allocation.y, allocation.width, allocation.height);
  	cairo_clip(cr);
  
@@ -279,25 +289,35 @@ index 49b94baa..e5f02e5f 100644
  		draw_key(keyboard, &layout->keys[i], cr, row, col);
  		col += layout->keys[i].width;
  		if (col >= layout->columns) {
-@@ -693,6 +765,8 @@ button_handler(struct widget *widget,
+@@ -690,9 +765,13 @@ button_handler(struct widget *widget,
+ 
+ 	row = y / key_height;
+ 	col = x / key_width + row * layout->columns;
++	/* Clear the highlight on any release, even off the keys. */
++	keyboard->pressed = NULL;
  	for (i = 0; i < layout->count; ++i) {
  		col -= layout->keys[i].width;
  		if (col < 0) {
-+			keyboard->pressed = state == WL_POINTER_BUTTON_STATE_PRESSED ?
-+				&layout->keys[i] : NULL;
++			if (state == WL_POINTER_BUTTON_STATE_PRESSED)
++				keyboard->pressed = &layout->keys[i];
  			keyboard_handle_key(keyboard, time, &layout->keys[i], input, state);
  			break;
  		}
-@@ -723,6 +797,8 @@ touch_handler(struct input *input, uint32_t time,
+@@ -720,9 +799,13 @@ touch_handler(struct input *input, uint32_t time,
+ 
+ 	row = (int)y / key_height;
+ 	col = (int)x / key_width + row * layout->columns;
++	/* Clear the highlight on any release, even off the keys. */
++	keyboard->pressed = NULL;
  	for (i = 0; i < layout->count; ++i) {
  		col -= layout->keys[i].width;
  		if (col < 0) {
-+			keyboard->pressed = state == WL_POINTER_BUTTON_STATE_PRESSED ?
-+				&layout->keys[i] : NULL;
++			if (state == WL_POINTER_BUTTON_STATE_PRESSED)
++				keyboard->pressed = &layout->keys[i];
  			keyboard_handle_key(keyboard, time,
  					    &layout->keys[i], input, state);
  			break;
-@@ -824,9 +900,7 @@ handle_commit_state(void *data,
+@@ -824,9 +907,7 @@ handle_commit_state(void *data,
  	if (keyboard->surrounding_text)
  		dbg("Surrounding text updated: %s\n", keyboard->surrounding_text);
  
@@ -308,7 +328,7 @@ index 49b94baa..e5f02e5f 100644
  
  	zwp_input_method_context_v1_language(context,
  					     keyboard->serial,
-@@ -905,9 +979,7 @@ input_method_activate(void *data,
+@@ -905,9 +986,7 @@ input_method_activate(void *data,
  
  	layout = get_current_layout(keyboard);
  
@@ -319,21 +339,26 @@ index 49b94baa..e5f02e5f 100644
  
  	zwp_input_method_context_v1_language(context,
  					     keyboard->serial,
-@@ -979,6 +1051,13 @@ static void
+@@ -979,6 +1058,18 @@ static void
  display_output_handler(struct output *output, void *data) {
  	struct virtual_keyboard *keyboard = data;
  	const char *type = getenv("WESTON_KEYBOARD_SURFACE_TYPE");
 +	struct rectangle allocation;
 +
++	/* With several outputs, size for the narrowest so the keyboard fits on
++	 * whichever one the panel lands on. */
 +	output_get_allocation(output, &allocation);
-+	keyboard->output_width = allocation.width;
-+	keyboard->output_height = allocation.height;
++	if (keyboard->output_width == 0 ||
++	    allocation.width < keyboard->output_width) {
++		keyboard->output_width = allocation.width;
++		keyboard->output_height = allocation.height;
++	}
 +	if (keyboard->keyboard)
 +		keyboard_resize(keyboard, get_current_layout(keyboard));
  
  	if (type && strcasecmp("overlay", type) == 0) {
  		if (!keyboard->overlay)
-@@ -1018,9 +1097,7 @@ keyboard_create(struct virtual_keyboard *virtual_keyboard)
+@@ -1018,9 +1109,7 @@ keyboard_create(struct virtual_keyboard *virtual_keyboard)
  	widget_set_touch_down_handler(keyboard->widget, touch_down_handler);
  	widget_set_touch_up_handler(keyboard->widget, touch_up_handler);
  

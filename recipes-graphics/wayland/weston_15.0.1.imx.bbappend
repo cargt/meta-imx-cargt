@@ -14,3 +14,7 @@ SRC_URI += " \
     file://0003-clients-keyboard-fit-the-keyboard-to-the-display-and-use-Cargt-colors.patch \
     file://0004-clients-keyboard-ignore-keys-while-no-text-input-is-active.patch \
 "
+
+# The restyled keyboard draws its backspace, tab and arrow labels with DejaVu
+# Sans; Liberation Sans (weston's own RRECOMMENDS) lacks those glyphs.
+RRECOMMENDS:${PN}:append = " ttf-dejavu-sans"
