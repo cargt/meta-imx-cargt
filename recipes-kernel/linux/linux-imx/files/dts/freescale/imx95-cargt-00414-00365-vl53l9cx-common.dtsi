@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * Copyright 2026 Cargt
+ *
+ * ST VL53L9CX time-of-flight sensor (STEVAL-VL53L9) on a 00365 22-pin
+ * camera connector. Include one of the -vl53l9cx-csi-a/-csi-b dtsi files
+ * after this one.
+ *
+ * The STEVAL's FFC carries one CSI-2 data lane, I2C and XSHUT (connector
+ * pin 17 = CAM_PWR on the 00365). The sensor is booted, loaded with its
+ * firmware patch and configured over I2C_A (LPI2C2) at 0x29 by ST's ULD in
+ * user space through i2c-dev, so there is no I2C client node for it here.
+ * The st,vl53l9cx node is a platform device (Cargt vl53l9cx module in
+ * meta-cargt-camera) that puts the sensor on the media graph and holds
+ * CAM_PWR, and so XSHUT, high while its subdev node is open or streaming.
+ *
+ * The sensor sends RAW8 result frames 100 bytes wide at 1 Gbps (link
+ * frequency 500 MHz), to the ISI.
+ */
+
+#include "imx95-cargt-00414-00365-cam-pwr.dtsi"
+
+/ {
+	vl53l9cx: tof-sensor {
+		compatible = "st,vl53l9cx";
+		vdd-supply = <&reg_cam_pwr>;
+		/* I2C_A: only to start and stop the stream, no client is bound */
+		i2c-bus = <&lpi2c2>;
+
+		port {
+			vl53l9cx_ep: endpoint {
+				data-lanes = <1>;
+				clock-lanes = <0>;
+				link-frequencies = /bits/ 64 <500000000>;
+			};
+		};
+	};
+};
+
+&isi {
+	status = "okay";
+};

@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tim Carney <tim.carney@cargt.com>
+Date: Mon, 9 Nov 2026 17:30:00 -0600
+Subject: [PATCH] media: dwc-mipi-csi2: use 16-bit IPI color mode for 8-bit
+ formats
+
+dwc_csi_device_ipi_config() always selects the 48-bit IPI color mode. With
+RAW8 (DT 0x2a) on the i.MX 93, the ISI then keeps two bytes out of every six
+on a line: a 100-byte line from an ST VL53L9CX arrives as bytes 0-1, 6-7,
+12-13 and so on, 34 bytes in all, and the rest of the buffer line is zero.
+
+Select the 16-bit color mode for formats 8 bits wide or less, so each RAW8
+line arrives whole. Wider formats keep the 48-bit mode.
+
+Upstream-Status: Pending
+Signed-off-by: Tim Carney <tim.carney@cargt.com>
+---
+--- a/drivers/media/platform/nxp/dwc-mipi-csi2.c
++++ b/drivers/media/platform/nxp/dwc-mipi-csi2.c
+@@ -631,11 +631,17 @@
+ 
+ 	/*
+ 	 * Select IPI camera timing mode and allow the pixel stream
+-	 * to be non-continuous when pixel interface FIFO is empty
++	 * to be non-continuous when pixel interface FIFO is empty.
++	 *
++	 * In 48-bit color mode the IPI carries up to six RAW8 pixels per
++	 * cycle, of which the ISI keeps the first two, so 8-bit formats
++	 * lose two thirds of each line. Use 16-bit color mode for them.
+ 	 */
+ 	val = dwc_csi_read(csidev, CSI2RX_IPI_MODE);
+ 	val &= ~CSI2RX_IPI_MODE_CONTROLLER;
+ 	val &= ~CSI2RX_IPI_MODE_COLOR_MODE16;
++	if (csi_fmt->width <= 8)
++		val |= CSI2RX_IPI_MODE_COLOR_MODE16;
+ 	val |= CSI2RX_IPI_MODE_CUT_THROUGH;
+ 	dwc_csi_write(csidev, CSI2RX_IPI_MODE, val);
+ }
+-- 
+2.43.0
