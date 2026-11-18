@@ -1,0 +1,94 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * Copyright 2026 Cargt
+ *
+ * 00363 + 00365 with an ST VL53L9CX time-of-flight sensor (STEVAL-VL53L9)
+ * on CSI-1 (J21). The i.MX 93 has one MIPI CSI-2 receiver (two lanes),
+ * which the 00363 routes to OSM CSI_A, so J21 is the only camera connector
+ * it can use; there is no receiver for J22 (OSM CSI_B).
+ *
+ * The STEVAL's FFC carries one CSI-2 data lane, I2C and XSHUT (connector
+ * pin 17 = CAM_PWR: pca9555 P07 through the TXU0104 U47). The sensor is
+ * booted, loaded with its firmware patch and configured over I2C_A
+ * (LPI2C2) at 0x29 by ST's ULD in user space through i2c-dev, so there is
+ * no I2C client node for it. The st,vl53l9cx node is a platform device
+ * (Cargt vl53l9cx module in meta-cargt-camera) that puts the sensor on the
+ * media graph and holds CAM_PWR, and so XSHUT, high while its subdev node
+ * is open or streaming. It sends RAW8 result frames 100 bytes wide at
+ * 1 Gbps (link frequency 500 MHz): MIPI CSI -> ISI.
+ */
+
+/dts-v1/;
+
+#include "imx93-cargt-00363-00365.dts"
+
+/ {
+	model = "Cargt i.MX93 00363 OSM-L SOM on 00365 carrier board with VL53L9CX on CSI-1";
+
+	reg_cam_pwr: regulator-cam-pwr {
+		compatible = "regulator-fixed";
+		regulator-name = "CAM_PWR";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		gpio = <&pca9555_20 7 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		startup-delay-us = <10000>;
+	};
+
+	vl53l9cx: tof-sensor {
+		compatible = "st,vl53l9cx";
+		vdd-supply = <&reg_cam_pwr>;
+		/* I2C_A: only to start and stop the stream, no client is bound */
+		i2c-bus = <&lpi2c2>;
+
+		port {
+			vl53l9cx_ep: endpoint {
+				remote-endpoint = <&mipi_csi_in>;
+				data-lanes = <1>;
+				clock-lanes = <0>;
+				link-frequencies = /bits/ 64 <500000000>;
+			};
+		};
+	};
+};
+
+&dphy_rx {
+	status = "okay";
+};
+
+&mipi_csi {
+	status = "okay";
+
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		port@0 {
+			reg = <0>;
+
+			mipi_csi_in: endpoint {
+				remote-endpoint = <&vl53l9cx_ep>;
+				data-lanes = <1>;
+				clock-lanes = <0>;
+			};
+		};
+
+		port@1 {
+			reg = <1>;
+
+			mipi_csi_out: endpoint {
+				remote-endpoint = <&isi_in>;
+			};
+		};
+	};
+};
+
+&isi {
+	status = "okay";
+
+	port {
+		isi_in: endpoint {
+			remote-endpoint = <&mipi_csi_out>;
+		};
+	};
+};

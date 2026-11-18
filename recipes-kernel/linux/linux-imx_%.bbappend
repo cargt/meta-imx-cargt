@@ -1,6 +1,12 @@
 FILESEXTRAPATHS:prepend := "${THISDIR}/${BPN}/files:"
 FILESEXTRAPATHS:prepend := "${THISDIR}/${BPN}:"
 
+# linux-imx sets LOCALVERSION ("-2.0.0") but not KERNEL_LOCALVERSION, which
+# kernel.bbclass saves for make-mod-scripts. Without this, make-mod-scripts
+# regenerates kernel.release without the suffix and every external module
+# gets a vermagic the kernel rejects.
+KERNEL_LOCALVERSION = "${LOCALVERSION}"
+
 # Standalone device tree source files, extracted out of the numbered patches
 # below so they get real git history/diffs instead of being buried in patch
 # hunks. Installed into the kernel source tree after all patches have applied
@@ -26,6 +32,7 @@ SRC_URI += " \
             file://dts/freescale/imx93-cargt-00363-00365-glt0557201280is1.dtsi \
             file://dts/freescale/imx93-cargt-00363-00365-glt1011280800is1.dts \
             file://dts/freescale/imx93-cargt-00363-00365-glt1011280800is1.dtsi \
+            file://dts/freescale/imx93-cargt-00363-00365-vl53l9cx.dts \
             file://dts/freescale/imx93-cargt-00363-osm-som.dts \
             file://dts/freescale/imx93-cargt-00363-00428.dts \
             file://dts/freescale/imx93-cargt-00363-00428-glt028240320is1.dts \
@@ -46,6 +53,7 @@ SRC_URI += " \
             file://dts/freescale/imx93-cargt-00363-00365-glt028240320is1.dtsi \
             file://dts/freescale/imx95-cargt-00414-osm-som.dts \
             file://dts/freescale/imx95-cargt-00414-00365.dts \
+            file://dts/freescale/imx95-cargt-00414-00365-cam-pwr.dtsi \
             file://dts/freescale/imx95-cargt-00414-00365-os08a20-common.dtsi \
             file://dts/freescale/imx95-cargt-00414-00365-os08a20-csi-a.dtsi \
             file://dts/freescale/imx95-cargt-00414-00365-os08a20-csi-b.dtsi \
@@ -57,6 +65,12 @@ SRC_URI += " \
             file://dts/freescale/imx95-cargt-00414-00365-os08a20-csi-dual.dts \
             file://dts/freescale/imx95-cargt-00414-00365-headless.dtsi \
             file://dts/freescale/imx95-cargt-00414-00365-headless.dts \
+            file://dts/freescale/imx95-cargt-00414-00365-vl53l9cx-common.dtsi \
+            file://dts/freescale/imx95-cargt-00414-00365-vl53l9cx-csi-a.dtsi \
+            file://dts/freescale/imx95-cargt-00414-00365-vl53l9cx-csi-b.dtsi \
+            file://dts/freescale/imx95-cargt-00414-00365-vl53l9cx-csi1.dts \
+            file://dts/freescale/imx95-cargt-00414-00365-vl53l9cx-csi2.dts \
+            file://dts/freescale/imx95-cargt-00414-00365-headless-vl53l9cx-csi2.dts \
             file://dts/freescale/imx95-cargt-00414-00365-glt0557201280is1.dts \
             file://dts/freescale/imx95-cargt-00414-00365-glt0557201280is1.dtsi \
             file://dts/freescale/imx95-cargt-00414-00365-glt1011280800is1.dts \
@@ -71,13 +85,17 @@ do_patch:append() {
 
     # Boards added after the 0001 dtb-y patch register themselves here with a
     # standalone appended line rather than growing that patch.
-    for dtb in imx95-cargt-00414-osm-som.dtb imx95-cargt-00414-00365.dtb \
+    for dtb in imx93-cargt-00363-00365-vl53l9cx.dtb \
+               imx95-cargt-00414-osm-som.dtb imx95-cargt-00414-00365.dtb \
                imx95-cargt-00414-00365-glt0557201280is1.dtb \
                imx95-cargt-00414-00365-glt1011280800is1.dtb \
                imx95-cargt-00414-00365-os08a20-csi1.dtb \
                imx95-cargt-00414-00365-os08a20-csi2.dtb \
                imx95-cargt-00414-00365-os08a20-csi-dual.dtb \
                imx95-cargt-00414-00365-headless.dtb \
+               imx95-cargt-00414-00365-vl53l9cx-csi1.dtb \
+               imx95-cargt-00414-00365-vl53l9cx-csi2.dtb \
+               imx95-cargt-00414-00365-headless-vl53l9cx-csi2.dtb \
                imx95-cargt-00414-00428.dtb; do
         grep -qxF "dtb-\$(CONFIG_ARCH_MXC) += $dtb" ${S}/arch/arm64/boot/dts/freescale/Makefile || \
             echo "dtb-\$(CONFIG_ARCH_MXC) += $dtb" >> ${S}/arch/arm64/boot/dts/freescale/Makefile
@@ -99,6 +117,7 @@ SRC_URI += "file://0001-arm64-dts-freescale-register-Cargt-board-dtb-y-entri.pat
             file://0013-firmware-arm_scmi-imx-add-MISC-control-ext-get-set.patch \
             file://0014-i2c-busses-add-Cargt-i.MX-95-SOM-EEPROM-adapter-thro.patch \
             file://0015-i2c-cargt-sm-eeprom-also-forward-the-RX8111-RTC.patch \
+            file://0016-media-dwc-mipi-csi2-use-16-bit-IPI-color-mode-for-8-.patch \
             "
 
 # Re-audited 2026-07-16 while diagnosing "bluetooth doesn't come up on its own":
