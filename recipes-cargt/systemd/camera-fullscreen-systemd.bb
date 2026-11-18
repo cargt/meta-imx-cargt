@@ -17,6 +17,8 @@ RDEPENDS:${PN} = "bash \
                   weston \
                   "
 
+S = "${UNPACKDIR}"
+
 SRC_URI:append = " file://camera-fullscreen.service \
                    file://camera-fullscreen.sh \
                    "

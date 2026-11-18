@@ -4,6 +4,8 @@ inherit systemd
 SYSTEMD_AUTO_ENABLE = "enable"
 SYSTEMD_SERVICE:${PN} = "kea-dhcp-ddns.service"
 
+S = "${UNPACKDIR}"
+
 SRC_URI:append = " file://kea-dhcp-ddns.service \
                   "
 FILES:${PN} = "${systemd_unitdir}/system/kea-dhcp-ddns.service \ 
