@@ -1,1 +1,1 @@
-imx8mfrdm 1.0
+imx8mpfrdm 1.0

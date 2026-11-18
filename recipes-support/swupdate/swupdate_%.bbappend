@@ -9,8 +9,34 @@ SRC_URI += "file://cargt-swupdate-mods.cfg \
             "
 
 FILESEXTRAPATHS:prepend := "${THISDIR}/swupdate:"
-SRC_URI += " file://swupdate.cfg \
+SRC_URI += " file://swupdate.cfg.in \
             "
+
+# /etc/swupdate.cfg is generated from swupdate.cfg.in. Its "identify" block
+# names the board (som = MACHINE, pcb = the carrier board), so the package is
+# machine-specific.
+PACKAGE_ARCH = "${MACHINE_ARCH}"
+SWUPDATE_HW_PCB ?= "unknown"
+SWUPDATE_HW_PCB:imx8mp-cargt-00377-00365 = "012-00365-00"
+SWUPDATE_HW_PCB:imx8mpfrdm = "012-00365-00"
+SWUPDATE_HW_PCB:imx91-cargt-00363-00365 = "012-00365-00"
+SWUPDATE_HW_PCB:imx91-cargt-00363-00428 = "012-00428-00"
+SWUPDATE_HW_PCB:imx93-cargt-00324-00326 = "012-00326-00"
+SWUPDATE_HW_PCB:imx93-cargt-00359-00406 = "012-00359-00"
+SWUPDATE_HW_PCB:imx93-cargt-00363-00365 = "012-00365-00"
+SWUPDATE_HW_PCB:imx93-cargt-00363-00428 = "012-00428-00"
+SWUPDATE_HW_PCB:imx95-15x15-lpddr4x-frdm = "imx95-15x15-frdm"
+SWUPDATE_HW_PCB:imx95-19x19-lpddr5-frdm-pro = "imx95-19x19-frdm-pro"
+SWUPDATE_HW_PCB:imx95-cargt-00414-00365 = "012-00365-00"
+SWUPDATE_HW_PCB:imx95-cargt-00414-00428 = "012-00428-00"
+SWUPDATE_HW_PCB:imx95-cargt-00414-osm-som = "012-00365-00"
+
+# hawkBit server for the suricatta (OTA) client. The defaults are the demo
+# server and its proof-of-concept gateway token, never production values:
+# override both in local.conf or a product layer. An empty token drops the
+# gatewaytoken line.
+SWUPDATE_HAWKBIT_URL ?= "http://192.168.208.211:8080"
+SWUPDATE_HAWKBIT_GATEWAYTOKEN ?= "535c75fec78b4de210072b64bd198b7e"
 
 SW_VER_STRING ?= "undefined"
 
@@ -29,7 +55,14 @@ cargt_www_edit() {
 
 do_install:append() {
     mkdir -p ${D}/etc
-    cp -f ${UNPACKDIR}/swupdate.cfg ${D}/etc/swupdate.cfg
+    sed -e 's|@SOM@|${MACHINE}|' \
+        -e 's|@PCB@|${SWUPDATE_HW_PCB}|' \
+        -e 's|@HAWKBIT_URL@|${SWUPDATE_HAWKBIT_URL}|' \
+        -e 's|@HAWKBIT_GATEWAYTOKEN@|${SWUPDATE_HAWKBIT_GATEWAYTOKEN}|' \
+        ${UNPACKDIR}/swupdate.cfg.in > ${D}/etc/swupdate.cfg
+    if [ -z "${SWUPDATE_HAWKBIT_GATEWAYTOKEN}" ]; then
+        sed -i '/^[[:space:]]*gatewaytoken[[:space:]]*=/d' ${D}/etc/swupdate.cfg
+    fi
 
     # Cargt branding for the web UI (Brand Guidelines RD03): colours, Manrope,
     # reversed logo, dark theme by default with a light/dark toggle.
