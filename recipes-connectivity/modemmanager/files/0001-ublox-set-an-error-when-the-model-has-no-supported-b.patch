@@ -1,0 +1,40 @@
+From a4fd631c378bb4786a2e76ab04b974255bdc1c97 Mon Sep 17 00:00:00 2001
+From: Tim Carney <tim.carney@cargt.com>
+Date: Thu, 19 Nov 2026 16:56:44 -0600
+Subject: [PATCH] ublox: set an error when the model has no supported-bands
+ entry
+
+mm_ublox_get_supported_bands() returned NULL without setting the GError
+for a model missing from band_configuration[]. load_supported_bands()
+then called g_task_return_error (task, NULL), which fails its
+g_return_if_fail() check and never completes the task, so modem
+initialization stalls right after the "unknown model name given when
+looking for supported bands" warning and the modem is never exported.
+
+Seen with the u-blox LEXI-R10401D (1546:1303). Set
+MM_CORE_ERROR_UNSUPPORTED instead; the modem interface already treats a
+supported-bands failure as non-fatal and continues. Also free the bands
+array on that path.
+
+Upstream-Status: Pending
+---
+ src/plugins/ublox/mm-modem-helpers-ublox.c | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/src/plugins/ublox/mm-modem-helpers-ublox.c b/src/plugins/ublox/mm-modem-helpers-ublox.c
+index a494dd02..eda32c80 100644
+--- a/src/plugins/ublox/mm-modem-helpers-ublox.c
++++ b/src/plugins/ublox/mm-modem-helpers-ublox.c
+@@ -1046,6 +1046,9 @@ mm_ublox_get_supported_bands (const gchar  *model,
+ 
+     if (i == G_N_ELEMENTS (band_configuration)) {
+         mm_obj_warn (log_object, "unknown model name given when looking for supported bands: %s", model);
++        g_array_unref (bands);
++        g_set_error (error, MM_CORE_ERROR, MM_CORE_ERROR_UNSUPPORTED,
++                     "Unknown model name given when looking for supported bands: %s", model);
+         return NULL;
+     }
+ 
+-- 
+2.34.1
+
