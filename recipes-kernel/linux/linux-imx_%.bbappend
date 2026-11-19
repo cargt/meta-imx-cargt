@@ -37,7 +37,8 @@ SRC_URI += "file://0001-Add-device-tree-support-for-00363-and-00365.patch \
             file://0039-arm64-dts-imx91-cargt-00363-00365-tuned-RGMII-pads-e.patch \
             "
 
-SRC_URI += "file://cargt_router_kernel_config_mods.cfg \
+SRC_URI += "file://cargt_common_kernel_config_mods.cfg \
+            file://cargt_router_kernel_config_mods.cfg \
             file://cargt_00324_kernel_config_mods.cfg \
             file://cargt_00326_kernel_config_mods.cfg \
             file://cargt_00359_kernel_config_mods.cfg \
@@ -50,7 +51,8 @@ SRC_URI += "file://cargt_router_kernel_config_mods.cfg \
             file://cargt_st7789t3_kernel_config_mods.cfg \
             "
 
-DELTA_KERNEL_DEFCONFIG += "${@bb.utils.contains('MACHINE_FEATURES', 'cargt-router', 'cargt_router_kernel_config_mods.cfg','', d)} \
+DELTA_KERNEL_DEFCONFIG += "cargt_common_kernel_config_mods.cfg \
+            ${@bb.utils.contains('MACHINE_FEATURES', 'cargt-router', 'cargt_router_kernel_config_mods.cfg','', d)} \
             ${@bb.utils.contains('MACHINE_FEATURES', '00324', 'cargt_00324_kernel_config_mods.cfg','', d)} \
             ${@bb.utils.contains('MACHINE_FEATURES', '00326', 'cargt_00326_kernel_config_mods.cfg','', d)} \
             ${@bb.utils.contains('MACHINE_FEATURES', '00359', 'cargt_00359_kernel_config_mods.cfg','', d)} \
