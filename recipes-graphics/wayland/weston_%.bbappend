@@ -16,3 +16,30 @@
 # for them. The Cargt dev and chrome images on rdp machines already ship
 # freerdp, so they grow only by the backend.
 PACKAGECONFIG:append = " rdp"
+
+# Build Weston's VNC backend (vnc-backend.so), so a dev image can mirror the
+# panel to a VNC viewer with mouse and keyboard (cargt-weston-vnc). Unlike
+# RDP, Weston's VNC backend checks a login: the user Weston runs as, through
+# PAM. Building it on every machine keeps one Weston per SoC family in the
+# sstate cache, like RDP above. Only dev images install it: vnc-backend.so
+# and its PAM file are in weston-vnc, which pulls in neatvnc, aml, gnutls and
+# nettle. Other images get the same weston and libweston packages, with
+# libweston linked to libpam, which every Cargt distro already ships.
+PACKAGECONFIG:append = " vnc"
+DEPENDS += "aml"
+
+PACKAGES =+ "${PN}-vnc"
+SUMMARY:${PN}-vnc = "Weston VNC backend"
+FILES:${PN}-vnc = " \
+    ${libdir}/libweston-${WESTON_MAJOR_VERSION}/vnc-backend.so \
+    ${sysconfdir}/pam.d/weston-remote-access \
+"
+RDEPENDS:${PN}-vnc += "libweston-${WESTON_MAJOR_VERSION}"
+
+# The stock PAM file includes "login", whose pam_unix nullok_secure refuses
+# the dev images' empty root password because Weston gives PAM no tty.
+FILESEXTRAPATHS:prepend := "${THISDIR}/weston:"
+SRC_URI += "file://weston-remote-access"
+do_install:append() {
+    install -Dm 0644 ${UNPACKDIR}/weston-remote-access ${D}${sysconfdir}/pam.d/weston-remote-access
+}
