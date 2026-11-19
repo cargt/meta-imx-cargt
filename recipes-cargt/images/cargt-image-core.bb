@@ -38,18 +38,23 @@ IMAGE_INSTALL += " \
     iperf3 \
     can-utils \
     i2c-tools \
-    ppp modemmanager \
     ${@bb.utils.contains('MACHINE_FEATURES', 'morsemicro', 'morsemicro-driver morsemicro-firmware morse-ctrl', bb.utils.contains('MACHINE_FEATURES', 'wifi', 'nxp-wifi-systemd', '', d) + ' ' + bb.utils.contains('MACHINE_FEATURES', 'bluetooth', 'nxp-bluetooth-systemd', '', d), d)} \
     u-boot-fw-utils \
     net-tools \
     mosquitto \
     libiio-tests \
-    ${@bb.utils.contains('DISTRO_FEATURES', 'networkmanager', 'networkmanager networkmanager-nmcli', '', d)} \
+    ${@bb.utils.contains('DISTRO_FEATURES', 'networkmanager', 'networkmanager-daemon networkmanager-wifi networkmanager-nmcli', '', d)} \
     swupdate swupdate-progress swupdate-www \
     grow-data-part \
     ${@bb.utils.contains('WKS_FILE', 'cargt-dev.wks.in', bb.utils.contains('MACHINE_FEATURES', 'optee', 'optee-storage-data', '', d), '', d)} \
     board-version \
 "
+
+# No cellular/dial-up stack in core: cargt-image-dev and -chrome carry ppp and
+# ModemManager. Core installs NetworkManager's daemon, Wi-Fi plugin and nmcli
+# rather than the "networkmanager" meta-package, which recommends every plugin:
+# Bluetooth needs WWAN, WWAN needs modemmanager, and PPP needs ppp.
+# (BAD_RECOMMENDATIONS would be neater, but package_deb ignores it.)
 
 CLINFO              ?= ""
 CLINFO:imxgpu        = "clinfo"
