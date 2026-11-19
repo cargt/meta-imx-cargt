@@ -38,6 +38,7 @@ CORE_IMAGE_EXTRA_INSTALL += " \
 
 IMAGE_INSTALL += " \
     ${@bb.utils.contains('DISTRO_FEATURES', 'x11 wayland', 'weston-xwayland xterm', '', d)} \
+    ${@bb.utils.contains('DISTRO_FEATURES', 'wayland', 'cargt-weston-vnc', '', d)} \
     ${@bb.utils.contains('MACHINE_FEATURES', 'linux-imx-signature imx-boot-signature u-boot-imx-signature', '','kernel-image kernel-devicetree ', d)} \
     ${@bb.utils.contains('MACHINE_FEATURES', 'lora', 'sx1302-hal lora-packet-forwarder-systemd','', d)} \
     imx-test \
