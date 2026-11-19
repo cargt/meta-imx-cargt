@@ -8,7 +8,7 @@ IMAGE_FEATURES += " \
     tools-profile \
     tools-sdk \
     package-management \
-    nfs-server \
+    nfs-client \
     tools-debug \
     ssh-server-openssh \
     hwcodecs \
