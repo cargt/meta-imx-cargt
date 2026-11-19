@@ -4,10 +4,13 @@ Description=Generate the Weston VNC TLS key pair
 # self-signed one once per board, so every board gets its own key instead
 # of one baked into the image. /data keeps it across A/B updates and works
 # with a read-only rootfs.
-# grow-data-part mounts /data on current images; data.mount covers an fstab entry.
-After=grow-data-part.service data.mount
+# grow-data-part mounts /data on current images; RequiresMountsFor covers an
+# fstab entry. Images without a /data partition have /data as a plain
+# directory on the rootfs, and the key pair goes there (lost on a slot
+# install, then made again).
+After=grow-data-part.service
+RequiresMountsFor=/data
 Before=weston.service
-ConditionPathIsMountPoint=/data
 ConditionPathExists=|!/data/weston-vnc/tls.key
 ConditionPathExists=|!/data/weston-vnc/tls.crt
 
