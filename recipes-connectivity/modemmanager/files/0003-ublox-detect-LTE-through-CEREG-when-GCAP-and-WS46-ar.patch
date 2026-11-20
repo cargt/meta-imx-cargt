@@ -1,0 +1,137 @@
+From 3932f05bcad821f1cf3c2d6aedc2e9447ed0d0b0 Mon Sep 17 00:00:00 2001
+From: Tim Carney <tim.carney@cargt.com>
+Date: Fri, 20 Nov 2026 11:18:35 -0600
+Subject: [PATCH] ublox: detect LTE through +CEREG when +GCAP and +WS46 aren't
+ supported
+
+The LEXI-R10 (firmware 01.05) rejects AT+GCAP, AT+WS46=? and AT+URAT=?
+with "+CME ERROR: 100", so the generic capability probing reports it as
+GSM/UMTS only, even though it is an LTE-only module. ModemManager then
+never enables +CEREG, the packet service state stays unknown, and every
+connection attempt times out waiting for a 2G/3G packet attach.
+
+When the generic probing finds a 3GPP modem without LTE, run
+AT+CEREG=? and add the LTE capability if the module supports EPS
+registration reporting.
+
+Upstream-Status: Pending
+---
+ src/plugins/ublox/mm-broadband-modem-ublox.c | 88 ++++++++++++++++++++
+ 1 file changed, 88 insertions(+)
+
+diff --git a/src/plugins/ublox/mm-broadband-modem-ublox.c b/src/plugins/ublox/mm-broadband-modem-ublox.c
+index 17a49545..1373a3b7 100644
+--- a/src/plugins/ublox/mm-broadband-modem-ublox.c
++++ b/src/plugins/ublox/mm-broadband-modem-ublox.c
+@@ -37,6 +37,7 @@
+ static void iface_modem_init       (MMIfaceModemInterface      *iface);
+ static void iface_modem_voice_init (MMIfaceModemVoiceInterface *iface);
+ 
++static MMIfaceModemInterface      *iface_modem_parent;
+ static MMIfaceModemVoiceInterface *iface_modem_voice_parent;
+ 
+ G_DEFINE_TYPE_EXTENDED (MMBroadbandModemUblox, mm_broadband_modem_ublox, MM_TYPE_BROADBAND_MODEM, 0,
+@@ -1983,6 +1984,89 @@ enabling_modem_init (MMBroadbandModem    *self,
+                                    task);
+ }
+ 
++/*****************************************************************************/
++/* Load current capabilities (Modem interface) */
++
++static MMModemCapability
++load_current_capabilities_finish (MMIfaceModem  *self,
++                                  GAsyncResult  *res,
++                                  GError       **error)
++{
++    GError *inner_error = NULL;
++    gssize  value;
++
++    value = g_task_propagate_int (G_TASK (res), &inner_error);
++    if (inner_error) {
++        g_propagate_error (error, inner_error);
++        return MM_MODEM_CAPABILITY_NONE;
++    }
++    return (MMModemCapability) value;
++}
++
++static void
++cereg_test_ready (MMBaseModem  *self,
++                  GAsyncResult *res,
++                  GTask        *task)
++{
++    MMModemCapability caps;
++
++    caps = (MMModemCapability) GPOINTER_TO_UINT (g_task_get_task_data (task));
++
++    /* A module that supports EPS registration reporting has LTE */
++    if (mm_base_modem_at_command_finish (self, res, NULL)) {
++        mm_obj_dbg (self, "+CEREG supported: assuming LTE capability");
++        caps |= MM_MODEM_CAPABILITY_LTE;
++    }
++
++    g_task_return_int (task, caps);
++    g_object_unref (task);
++}
++
++static void
++parent_load_current_capabilities_ready (MMIfaceModem *self,
++                                        GAsyncResult *res,
++                                        GTask        *task)
++{
++    MMModemCapability caps;
++    GError           *error = NULL;
++
++    caps = iface_modem_parent->load_current_capabilities_finish (self, res, &error);
++    if (error) {
++        g_task_return_error (task, error);
++        g_object_unref (task);
++        return;
++    }
++
++    /* The generic probing finds LTE through +GCAP or +WS46=?. Some modules
++     * (e.g. LEXI-R10) support neither, and +URAT=? fails too, so they end up as
++     * GSM/UMTS only. MM then never enables +CEREG and waits forever for a
++     * 2G/3G packet service attach. As a last resort, check for +CEREG. */
++    if ((caps & MM_MODEM_CAPABILITY_3GPP) && !(caps & MM_MODEM_CAPABILITY_LTE)) {
++        g_task_set_task_data (task, GUINT_TO_POINTER ((guint) caps), NULL);
++        mm_base_modem_at_command (MM_BASE_MODEM (self),
++                                  "+CEREG=?",
++                                  3,
++                                  TRUE, /* allow caching, it's a test command */
++                                  (GAsyncReadyCallback) cereg_test_ready,
++                                  task);
++        return;
++    }
++
++    g_task_return_int (task, caps);
++    g_object_unref (task);
++}
++
++static void
++load_current_capabilities (MMIfaceModem        *self,
++                           GAsyncReadyCallback  callback,
++                           gpointer             user_data)
++{
++    iface_modem_parent->load_current_capabilities (
++        self,
++        (GAsyncReadyCallback) parent_load_current_capabilities_ready,
++        g_task_new (self, NULL, callback, user_data));
++}
++
+ /*****************************************************************************/
+ 
+ static void
+@@ -2007,6 +2091,10 @@ mm_broadband_modem_ublox_init (MMBroadbandModemUblox *self)
+ static void
+ iface_modem_init (MMIfaceModemInterface *iface)
+ {
++    iface_modem_parent = g_type_interface_peek_parent (iface);
++
++    iface->load_current_capabilities        = load_current_capabilities;
++    iface->load_current_capabilities_finish = load_current_capabilities_finish;
+     iface->create_sim = modem_create_sim;
+     iface->create_sim_finish = modem_create_sim_finish;
+     iface->create_bearer        = modem_create_bearer;
+-- 
+2.34.1
+
