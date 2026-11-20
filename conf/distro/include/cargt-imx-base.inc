@@ -67,6 +67,14 @@ PACKAGECONFIG:remove:mx91-nxp-bsp:pn-qtbase = "gles2"
 PACKAGECONFIG:append:mx91-nxp-bsp:pn-qtbase = " no-opengl linuxfb"
 
 PACKAGECONFIG:append:pn-networkmanager = " modemmanager ppp"
+# NetworkManager owns Ethernet on NetworkManager distros, so drop oe-core's
+# catch-all 80-wired.network (DHCP on every Ethernet link, default route
+# metric 10). systemd-networkd still runs on machines with CAN, and with this
+# file it ran DHCP on every Ethernet port besides eth0/eth1 alongside
+# NetworkManager and took the default route (on a USB modem's ECM port, the
+# board's traffic went over the SIM). systemd-conf is machine-specific, so this
+# doesn't touch the shared feed.
+PACKAGECONFIG:remove:pn-systemd-conf = "${@bb.utils.contains('DISTRO_FEATURES', 'networkmanager', 'dhcp-ethernet', '', d)}"
 # systemd is packaged for the shared tune arch and must build identically for
 # every machine. It only recommends the machine-specific cargt-network-config,
 # which does not change its contents, so keep that dependency out of its

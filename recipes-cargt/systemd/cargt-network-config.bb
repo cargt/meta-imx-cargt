@@ -1,11 +1,13 @@
 SUMMARY = "Cargt systemd-networkd configuration"
 DESCRIPTION = "Ethernet/bridge/WLAN/CAN .network and .netdev files for \
 systemd-networkd, chosen by the distro's network manager and the machine's \
-features, plus the networkd wait-online drop-in."
+features, plus the networkd wait-online drop-in. On NetworkManager distros \
+networkd runs only on machines that need it (MACHINE_FEATURES can or \
+morsemicro-ap), limited to those interfaces."
 LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda2f7b4f302"
 
-# The installed files depend on MACHINE_FEATURES (morsemicro-ap), so this is
+# The installed files depend on MACHINE_FEATURES (can, morsemicro-ap), so this is
 # machine-specific. They used to be installed by systemd_%.bbappend, which made
 # systemd (packaged for the shared tune arch) differ between machines: each
 # machine overwrote the others' systemd in the feed and rebuilt everything
@@ -22,9 +24,7 @@ S = "${UNPACKDIR}"
 
 SRC_URI += "file://10-bridge.netdev \
             file://20-bridge.network \
-            file://50-eth0.network \
             file://50-br0-member-eth0.network \
-            file://51-eth1.network \
             file://50-eth0-dhcp.network \
             file://51-eth1-dhcp.network \
             file://51-eth-lan.network \
@@ -34,7 +34,16 @@ SRC_URI += "file://10-bridge.netdev \
             file://81-can1.network \
             file://80-can0.network \
             file://50-cargt-networkmanager-wait-online.conf \
+            file://00-cargt-networkd-on.preset \
+            file://00-cargt-networkd-off.preset \
         "
+
+CARGT_NM = "${@bb.utils.contains('DISTRO_FEATURES', 'networkmanager', 'true', 'false', d)}"
+CARGT_CAN = "${@bb.utils.contains('MACHINE_FEATURES', 'can', 'true', 'false', d)}"
+CARGT_MM_AP = "${@bb.utils.contains('MACHINE_FEATURES', 'morsemicro-ap', 'true', 'false', d)}"
+# Interfaces networkd manages on a NetworkManager distro, as a NetworkManager
+# device match; NetworkManager is told to leave them alone. Empty: networkd off.
+CARGT_NETWORKD_MATCH = "${@';'.join((['interface-name:can*'] if bb.utils.contains('MACHINE_FEATURES', 'can', True, False, d) else []) + (['interface-name:wlan0'] if bb.utils.contains('MACHINE_FEATURES', 'morsemicro-ap', True, False, d) else []))}"
 
 do_install() {
 
@@ -51,11 +60,12 @@ do_install() {
         install -Dm 0644 ${UNPACKDIR}/50-br0-member-eth0.network ${D}${sysconfdir}/systemd/network/
         install -Dm 0644 ${UNPACKDIR}/51-br0-member-eth1.network ${D}${sysconfdir}/systemd/network/
         install -Dm 0644 ${UNPACKDIR}/52-br0-member-wlan0.network ${D}${sysconfdir}/systemd/network/
-    elif ${@bb.utils.contains('DISTRO_FEATURES', 'networkmanager', 'true', 'false', d)}; then
-        # NetworkManager owns eth0/eth1, so keep networkd's hands off them
-        install -Dm 0644 ${UNPACKDIR}/50-eth0.network ${D}${sysconfdir}/systemd/network/
-        install -Dm 0644 ${UNPACKDIR}/51-eth1.network ${D}${sysconfdir}/systemd/network/
-        if ${@bb.utils.contains('MACHINE_FEATURES', 'morsemicro-ap', 'true', 'false', d)}; then
+    elif ${CARGT_NM}; then
+        # NetworkManager owns every Ethernet interface. oe-core's catch-all
+        # 80-wired.network isn't installed on NetworkManager distros
+        # (systemd-conf's dhcp-ethernet is off, see cargt-imx-base.inc), so
+        # networkd only touches interfaces named in this package's files.
+        if ${CARGT_MM_AP}; then
             install -Dm 0644 ${UNPACKDIR}/52-wlan0.network ${D}${sysconfdir}/systemd/network/
         fi
     else
@@ -63,14 +73,34 @@ do_install() {
         # networkd run DHCP on eth0/eth1 rather than leaving them unmanaged
         install -Dm 0644 ${UNPACKDIR}/50-eth0-dhcp.network ${D}${sysconfdir}/systemd/network/
         install -Dm 0644 ${UNPACKDIR}/51-eth1-dhcp.network ${D}${sysconfdir}/systemd/network/
-        if ${@bb.utils.contains('MACHINE_FEATURES', 'morsemicro-ap', 'true', 'false', d)}; then
+        if ${CARGT_MM_AP}; then
             install -Dm 0644 ${UNPACKDIR}/52-wlan0.network ${D}${sysconfdir}/systemd/network/
         fi
     fi
 
-    # Configure the can networks
-    install -Dm 0644 ${UNPACKDIR}/80-can0.network ${D}${sysconfdir}/systemd/network/
-    install -Dm 0644 ${UNPACKDIR}/81-can1.network ${D}${sysconfdir}/systemd/network/
+    # Configure the CAN networks on machines that have CAN (the 00365 carrier)
+    if ${CARGT_CAN}; then
+        install -Dm 0644 ${UNPACKDIR}/80-can0.network ${D}${sysconfdir}/systemd/network/
+        install -Dm 0644 ${UNPACKDIR}/81-can1.network ${D}${sysconfdir}/systemd/network/
+    fi
+
+    # On NetworkManager distros systemd doesn't enable networkd itself
+    # (SYSTEMD_AUTO_ENABLE in systemd_%.bbappend); this preset decides, per
+    # machine, whether it runs. Without anything for it to manage it stays off,
+    # so the image has exactly one network manager.
+    if ${CARGT_NM}; then
+        if [ -n "${CARGT_NETWORKD_MATCH}" ]; then
+            install -Dm 0644 ${UNPACKDIR}/00-cargt-networkd-on.preset \
+                ${D}${systemd_unitdir}/system-preset/00-cargt-networkd.preset
+            install -d ${D}${sysconfdir}/NetworkManager/conf.d
+            printf '# systemd-networkd manages these (see /etc/systemd/network), so\n# NetworkManager keeps its hands off them.\n[device-cargt-networkd]\nmatch-device=%s\nmanaged=0\n' "${CARGT_NETWORKD_MATCH}" \
+                > ${D}${sysconfdir}/NetworkManager/conf.d/90-cargt-networkd-devices.conf
+            chmod 0644 ${D}${sysconfdir}/NetworkManager/conf.d/90-cargt-networkd-devices.conf
+        else
+            install -Dm 0644 ${UNPACKDIR}/00-cargt-networkd-off.preset \
+                ${D}${systemd_unitdir}/system-preset/00-cargt-networkd.preset
+        fi
+    fi
 
     # Skip networkd's wait-online when NetworkManager is installed (see the drop-in)
     install -Dm 0644 ${UNPACKDIR}/50-cargt-networkmanager-wait-online.conf \
@@ -79,4 +109,5 @@ do_install() {
 }
 
 
-FILES:${PN} = "${sysconfdir}/systemd/network ${systemd_system_unitdir}/systemd-networkd-wait-online.service.d"
+FILES:${PN} = "${sysconfdir}/systemd/network ${systemd_system_unitdir}/systemd-networkd-wait-online.service.d \
+    ${systemd_unitdir}/system-preset ${sysconfdir}/NetworkManager/conf.d"
