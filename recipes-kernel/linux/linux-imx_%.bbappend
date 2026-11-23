@@ -253,6 +253,10 @@ SRC_URI += "file://0001-arm64-dts-freescale-register-Cargt-board-dtb-y-entri.pat
 # SRC_URI directly. kernel-yocto auto-merges any .cfg fragment found there.
 SRC_URI += "file://cargt_common_kernel_config_mods.cfg"
 
+# Generic USB Display (GUD) driver, as a module on every machine; only
+# cargt-image-dev installs it (kernel-module-gud).
+SRC_URI += "file://cargt_usb_display_kernel_config_mods.cfg"
+
 # cargt_netfilter applies to every machine: NetworkManager is in every image.
 SRC_URI += "file://cargt_netfilter_kernel_config_mods.cfg \
             ${@bb.utils.contains('MACHINE_FEATURES', 'cargt-router', 'file://cargt_router_kernel_config_mods.cfg', '', d)} \
@@ -274,10 +278,6 @@ SRC_URI:append:mx9-nxp-bsp = " file://cargt_imx9_trusted_keys_kernel_config_mods
 # has no alias; load it at boot so encrypted keys (and dm-crypt tables that use
 # them) work without a manual modprobe.
 KERNEL_MODULE_AUTOLOAD:append:mx9-nxp-bsp = " encrypted-keys"
-
-# Generic USB Display (GUD) driver, as a module on every machine; only
-# cargt-image-dev installs it (kernel-module-gud).
-SRC_URI += "file://cargt_usb_display_kernel_config_mods.cfg"
 
 # cargt-imx-rt distro: NXP Real-time Edge PREEMPT_RT kernel. real-time-edge-linux
 # linux_6.18.20 is lf-6.18.20 plus PREEMPT_RT/TSN/DSA, and every Cargt patch above
