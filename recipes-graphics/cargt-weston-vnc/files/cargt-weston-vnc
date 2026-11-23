@@ -40,6 +40,11 @@ if [ -z "$output" ]; then
     exit 0
 fi
 
+# cargt-weston-spi-panel (weston-init, same weston.service) runs first on
+# every start and empties $dir, writing weston.ini there only for the SPI
+# display. So any weston.ini here is its output, never an earlier run of
+# this script, and an early exit above leaves no VNC config behind. Keep
+# that in mind if the SPI panel script ever stops clearing $dir.
 mkdir -p "$dir"
 base=/etc/xdg/weston/weston.ini
 [ -f "$dir/weston.ini" ] && base="$dir/weston.ini"

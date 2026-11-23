@@ -16,6 +16,8 @@ ConditionPathExists=|!/data/weston-vnc/tls.crt
 
 [Service]
 Type=oneshot
+# The private key is never readable by others, not even before the chmod.
+UMask=0077
 ExecStart=/bin/mkdir -p /data/weston-vnc
 ExecStart=/usr/bin/openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj /CN=%H -keyout /data/weston-vnc/tls.key -out /data/weston-vnc/tls.crt
 ExecStart=/bin/chmod 0600 /data/weston-vnc/tls.key
