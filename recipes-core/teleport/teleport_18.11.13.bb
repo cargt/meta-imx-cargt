@@ -6,25 +6,16 @@ FILE_NAME = "teleport-v${PV}-linux-arm64-bin.tar.gz"
 
 SRC_URI = "https://cdn.teleport.dev/${FILE_NAME}"
 
-SHASUM_URI = "https://cdn.teleport.dev/${FILE_NAME}.sha256"
+SRC_URI[sha256sum] = "443198d1e13ee3dcff6c89401ddd1fbc941b13a90ea1d9a5a20ab2929247c135"
 
 S = "${UNPACKDIR}/teleport"
+
+# Prebuilt arm64 binaries only
+COMPATIBLE_HOST = "aarch64.*-linux"
 
 # Disable already-stripped as it is not needed
 INSANE_SKIP:${PN} += "already-stripped"
 INSANE_SKIP:${PN}-tbot += "ldflags"
-
-# get the sha256sum from the remote file
-do_fetch[prefuncs] += "fetch_checksums"
-python fetch_checksums() {
-    import urllib
-    for line in urllib.request.urlopen(d.getVar("SHASUM_URI")):
-        (sha, filename) = line.decode("ascii").strip().split()
-        if filename == d.getVar("FILE_NAME"):
-            d.setVarFlag("SRC_URI", "sha256sum", sha)
-            return
-    bb.error("Could not find remote checksum")
-}
 
 PACKAGES = "${PN} ${PN}-tctl ${PN}-tsh ${PN}-tbot"
 
