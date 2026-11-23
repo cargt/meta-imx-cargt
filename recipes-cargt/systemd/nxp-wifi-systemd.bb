@@ -4,6 +4,8 @@ inherit systemd
 SYSTEMD_AUTO_ENABLE = "enable"
 SYSTEMD_SERVICE:${PN} = "nxp-wifi.service"
 
+S = "${UNPACKDIR}"
+
 SRC_URI:append = " file://nxp-wifi.service "
 FILES:${PN} = "${systemd_unitdir}/system/nxp-wifi.service"
 
@@ -13,3 +15,7 @@ do_install() {
 }
 
 
+
+# iw loads the regulatory database and checks the country, and `iw reg reload`
+# needs regulatory.db, from wireless-regdb-static (see nxp-wifi.service).
+RDEPENDS:${PN} += "iw wireless-regdb-static"

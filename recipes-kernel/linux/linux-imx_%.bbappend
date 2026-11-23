@@ -26,6 +26,9 @@ SRC_URI += " \
             file://dts/freescale/imx91-cargt-00363-00365.dts \
             file://dts/freescale/imx91-cargt-00363-00365-glt028240320is1.dts \
             file://dts/freescale/imx91-cargt-00363-00365-glt028240320is1.dtsi \
+            file://dts/freescale/imx91-cargt-00363-00428.dts \
+            file://dts/freescale/imx91-cargt-00363-00428-glt028240320is1.dts \
+            file://dts/freescale/imx91-cargt-00363-00428-glt028240320is1.dtsi \
             file://dts/freescale/imx91-cargt-00363-osm-som.dts \
             file://dts/freescale/imx93-cargt-00363-00365.dts \
             file://dts/freescale/imx93-cargt-00363-00365-glt0557201280is1.dts \
@@ -39,12 +42,23 @@ SRC_URI += " \
             file://dts/freescale/imx93-cargt-00363-00428-glt028240320is1.dtsi \
             file://dts/freescale/imx93-cargt-00363-00428-glt0557201280is1.dts \
             file://dts/freescale/imx93-cargt-00363-00428-glt0557201280is1.dtsi \
+            file://dts/freescale/imx93-cargt-00363-rpmsg.dtsi \
+            file://dts/freescale/imx93-cargt-00363-00365-rpmsg.dts \
+            file://dts/freescale/imx93-cargt-00363-00365-glt0557201280is1-rpmsg.dts \
+            file://dts/freescale/imx93-cargt-00363-00365-glt1011280800is1-rpmsg.dts \
+            file://dts/freescale/imx93-cargt-00363-npu.dtsi \
+            file://dts/freescale/imx93-cargt-00363-00365-npu.dts \
+            file://dts/freescale/imx93-cargt-00363-00365-glt0557201280is1-npu.dts \
+            file://dts/freescale/imx93-cargt-00363-00365-glt1011280800is1-npu.dts \
+            file://dts/freescale/imx93-cargt-00363-00428-rpmsg.dts \
+            file://dts/freescale/imx93-cargt-00363-00428-glt0557201280is1-rpmsg.dts \
             file://dts/freescale/imx8mp-cargt-00377-00365.dts \
             file://dts/freescale/imx8mp-cargt-00377-00365.dtsi \
             file://dts/freescale/imx8mp-cargt-00377-00365-glt0557201280is1.dts \
             file://dts/freescale/imx8mp-cargt-00377-00365-glt0557201280is1.dtsi \
             file://dts/freescale/imx8mp-cargt-00377-00365-glt1011280800is1.dts \
             file://dts/freescale/imx8mp-cargt-00377-00365-glt1011280800is1.dtsi \
+            file://dts/freescale/imx8mp-cargt-00377-00365-glt1011280800is1-hdmi.dts \
             file://dts/freescale/imx8mp-cargt-00377-00365-hdmi.dts \
             file://dts/freescale/imx8mp-cargt-00377-00365-hdmi.dtsi \
             file://dts/freescale/imx8mp-cargt-00377-00365-os08a20.dtsi \
@@ -65,6 +79,9 @@ SRC_URI += " \
             file://dts/freescale/imx95-cargt-00414-00365-os08a20-csi-dual.dts \
             file://dts/freescale/imx95-cargt-00414-00365-headless.dtsi \
             file://dts/freescale/imx95-cargt-00414-00365-headless.dts \
+            file://dts/freescale/imx95-cargt-00414-00365-headless-os08a20-csi1.dts \
+            file://dts/freescale/imx95-cargt-00414-00365-headless-os08a20-csi2.dts \
+            file://dts/freescale/imx95-cargt-00414-00365-headless-os08a20-csi-dual.dts \
             file://dts/freescale/imx95-cargt-00414-00365-vl53l9cx-common.dtsi \
             file://dts/freescale/imx95-cargt-00414-00365-vl53l9cx-csi-a.dtsi \
             file://dts/freescale/imx95-cargt-00414-00365-vl53l9cx-csi-b.dtsi \
@@ -85,7 +102,13 @@ do_patch:append() {
 
     # Boards added after the 0001 dtb-y patch register themselves here with a
     # standalone appended line rather than growing that patch.
-    for dtb in imx93-cargt-00363-00365-vl53l9cx.dtb \
+    for dtb in imx91-cargt-00363-00428.dtb imx91-cargt-00363-00428-glt028240320is1.dtb \
+               imx93-cargt-00363-00365-rpmsg.dtb imx93-cargt-00363-00365-glt0557201280is1-rpmsg.dtb \
+               imx93-cargt-00363-00365-glt1011280800is1-rpmsg.dtb \
+               imx93-cargt-00363-00365-npu.dtb imx93-cargt-00363-00365-glt0557201280is1-npu.dtb \
+               imx93-cargt-00363-00365-glt1011280800is1-npu.dtb \
+               imx93-cargt-00363-00428-rpmsg.dtb imx93-cargt-00363-00428-glt0557201280is1-rpmsg.dtb \
+               imx93-cargt-00363-00365-vl53l9cx.dtb \
                imx95-cargt-00414-osm-som.dtb imx95-cargt-00414-00365.dtb \
                imx95-cargt-00414-00365-glt0557201280is1.dtb \
                imx95-cargt-00414-00365-glt1011280800is1.dtb \
@@ -93,6 +116,9 @@ do_patch:append() {
                imx95-cargt-00414-00365-os08a20-csi2.dtb \
                imx95-cargt-00414-00365-os08a20-csi-dual.dtb \
                imx95-cargt-00414-00365-headless.dtb \
+               imx95-cargt-00414-00365-headless-os08a20-csi1.dtb \
+               imx95-cargt-00414-00365-headless-os08a20-csi2.dtb \
+               imx95-cargt-00414-00365-headless-os08a20-csi-dual.dtb \
                imx95-cargt-00414-00365-vl53l9cx-csi1.dtb \
                imx95-cargt-00414-00365-vl53l9cx-csi2.dtb \
                imx95-cargt-00414-00365-headless-vl53l9cx-csi2.dtb \
@@ -117,7 +143,10 @@ SRC_URI += "file://0001-arm64-dts-freescale-register-Cargt-board-dtb-y-entri.pat
             file://0013-firmware-arm_scmi-imx-add-MISC-control-ext-get-set.patch \
             file://0014-i2c-busses-add-Cargt-i.MX-95-SOM-EEPROM-adapter-thro.patch \
             file://0015-i2c-cargt-sm-eeprom-also-forward-the-RX8111-RTC.patch \
-            file://0016-media-dwc-mipi-csi2-use-16-bit-IPI-color-mode-for-8-.patch \
+            file://0016-Input-ili210x-stop-the-polling-ISR-on-shutdown.patch \
+            file://0017-Input-ili210x-bound-each-run-of-the-polling-ISR.patch \
+            file://0018-remoteproc-imx_rproc-enable-the-other-clocks-of-the-.patch \
+            file://0019-media-dwc-mipi-csi2-use-16-bit-IPI-color-mode-for-8-.patch \
             "
 
 # Re-audited 2026-07-16 while diagnosing "bluetooth doesn't come up on its own":
@@ -222,7 +251,11 @@ SRC_URI += "file://0001-arm64-dts-freescale-register-Cargt-board-dtb-y-entri.pat
 # DELTA_KERNEL_DEFCONFIG is deprecated/unsupported as of wrynose meta-imx-bsp;
 # per-machine selection is now done by conditionally adding each .cfg to
 # SRC_URI directly. kernel-yocto auto-merges any .cfg fragment found there.
-SRC_URI += "${@bb.utils.contains('MACHINE_FEATURES', 'cargt-router', 'file://cargt_router_kernel_config_mods.cfg', '', d)} \
+SRC_URI += "file://cargt_common_kernel_config_mods.cfg"
+
+# cargt_netfilter applies to every machine: NetworkManager is in every image.
+SRC_URI += "file://cargt_netfilter_kernel_config_mods.cfg \
+            ${@bb.utils.contains('MACHINE_FEATURES', 'cargt-router', 'file://cargt_router_kernel_config_mods.cfg', '', d)} \
             ${@bb.utils.contains('MACHINE_FEATURES', '00324', 'file://cargt_00324_kernel_config_mods.cfg', '', d)} \
             ${@bb.utils.contains('MACHINE_FEATURES', '00326', 'file://cargt_00326_kernel_config_mods.cfg', '', d)} \
             ${@bb.utils.contains('MACHINE_FEATURES', '00359', 'file://cargt_00359_kernel_config_mods.cfg', '', d)} \
@@ -235,6 +268,12 @@ SRC_URI += "${@bb.utils.contains('MACHINE_FEATURES', 'cargt-router', 'file://car
             ${@bb.utils.contains('MACHINE_FEATURES', 't1l', 'file://cargt_t1l_kernel_config_mods.cfg', '', d)} \
             ${@bb.utils.contains('MACHINE_FEATURES', 'ST7789T3', 'file://cargt_st7789t3_kernel_config_mods.cfg', '', d)} \
             "
+# OP-TEE trusted keys only where there is no CAAM (see the fragment's comment).
+SRC_URI:append:mx9-nxp-bsp = " file://cargt_imx9_trusted_keys_kernel_config_mods.cfg"
+# trusted.ko autoloads from the trusted-keys TA's tee: alias, but encrypted-keys.ko
+# has no alias; load it at boot so encrypted keys (and dm-crypt tables that use
+# them) work without a manual modprobe.
+KERNEL_MODULE_AUTOLOAD:append:mx9-nxp-bsp = " encrypted-keys"
 
 # cargt-imx-rt distro: NXP Real-time Edge PREEMPT_RT kernel. real-time-edge-linux
 # linux_6.18.20 is lf-6.18.20 plus PREEMPT_RT/TSN/DSA, and every Cargt patch above

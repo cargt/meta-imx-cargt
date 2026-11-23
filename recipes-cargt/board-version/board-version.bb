@@ -2,6 +2,8 @@ LICENSE = "CLOSED"
 
 FILESEXTRAPATHS:prepend := "${THISDIR}/${MACHINE}:"
 
+S = "${UNPACKDIR}"
+
 SRC_URI = " file://hw_ver.txt \
             "
 

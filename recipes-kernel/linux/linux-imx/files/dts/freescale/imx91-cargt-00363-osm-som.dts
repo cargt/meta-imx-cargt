@@ -77,6 +77,23 @@
 	"gpio1-20","gpio1-21","gpio1-22","gpio1-23", 	// 20-23
 	"gpio1-24","gpio1-25","gpio1-26","gpio1-27", 	// 24-27
 	"gpio1-28","gpio1-29","gpio1-30","gpio1-31"; 	// 28-31
+
+	/*
+	 * PMIC_IRQ_B (pmic@25's interrupt line, MX91_PAD_PDM_BIT_STREAM1__GPIO1_IO10)
+	 * can come up with GDIR already set to output from before Linux boots.
+	 * gpiochip_lock_as_irq() reads live hardware direction at request time
+	 * for this non-sleeping SoC-native gpiochip and refuses to use an
+	 * output-configured line for IRQ, so pca9450's probe fails with -EIO
+	 * ("tried to flag a GPIO set as output for IRQ"). Hog it to input here,
+	 * at gpiochip registration time, well before pmic@25 probes. Same fix
+	 * as imx93-cargt-00363-osm-som.
+	 */
+	pmic-irq-hog {
+		gpio-hog;
+		gpios = <10 GPIO_ACTIVE_LOW>;
+		input;
+		line-name = "PMIC_IRQ_B";
+	};
 };
 
 &gpio2{
@@ -91,7 +108,19 @@
 	"gpio2-28","gpio2-29","gpio2-30","gpio2-31"; 	// 28-31
 };
 
+/*
+ * CCM_CLKO1 (GPIO3_IO26) is the SOM's BOARD_ID0 strap. It used to be described
+ * as the IW612 out-of-band wake (nxp,wifi-wake-host under &usdhc3), copied from
+ * the NXP EVK, where this pad is the Wi-Fi WL_HOST_WAKE. On this SOM the
+ * IW612's WL_HOST_WAKE goes to OSM pin AH33 (GPIO_E_5) instead, which neither
+ * the 00365 nor the 00428 carrier routes back to the SoC, so there is no
+ * out-of-band Wi-Fi wake. The strap reads low, so the level-low wake IRQ was
+ * permanently pending and every suspend aborted with "Wakeup pending".
+ * Keep the pad muxed as a GPIO input so the strap stays readable.
+ */
 &gpio3{
+	pinctrl-names = "default";
+	pinctrl-0 = <&pinctrl_board_id0>;
 	gpio-line-names =
 	"gpio3-0","gpio3-1","gpio3-2","gpio3-3", 		// 0-3
 	"gpio3-4","gpio3-5","gpio3-6","gpio3-7", 		// 4-7
@@ -99,7 +128,7 @@
 	"gpio3-12","gpio3-13","gpio3-14","gpio3-15", 	// 12-15
 	"gpio3-16","gpio3-17","gpio3-18","gpio3-19", 	// 16-19
 	"gpio3-20","gpio3-21","gpio3-22","gpio3-23", 	// 20-23
-	"gpio3-24","gpio3-25","gpio3-26","gpio3-27", 	// 24-27
+	"gpio3-24","gpio3-25","BOARD_ID0","gpio3-27", 	// 24-27
 	"gpio3-28","gpio3-29","gpio3-30","gpio3-31"; 	// 28-31
 };
 
@@ -252,23 +281,16 @@
 
 &usdhc3 {
 	pinctrl-names = "default", "state_100mhz", "state_200mhz", "sleep";
-	pinctrl-0 = <&pinctrl_usdhc3>, <&pinctrl_usdhc3_wlan>;
-	pinctrl-1 = <&pinctrl_usdhc3_100mhz>, <&pinctrl_usdhc3_wlan>;
-	pinctrl-2 = <&pinctrl_usdhc3_200mhz>, <&pinctrl_usdhc3_wlan>;
-	pinctrl-3 = <&pinctrl_usdhc3_sleep>, <&pinctrl_usdhc3_wlan>;
+	pinctrl-0 = <&pinctrl_usdhc3>;
+	pinctrl-1 = <&pinctrl_usdhc3_100mhz>;
+	pinctrl-2 = <&pinctrl_usdhc3_200mhz>;
+	pinctrl-3 = <&pinctrl_usdhc3_sleep>;
 	vmmc-supply = <&reg_usdhc3_vmmc>;
 	bus-width = <4>;
 	keep-power-in-suspend;
 	non-removable;
 	wakeup-source;
 	status = "okay";
-
-	wifi_wake_host {
-		compatible = "nxp,wifi-wake-host";
-		interrupt-parent = <&gpio3>;
-		interrupts = <26 IRQ_TYPE_LEVEL_LOW>;
-		interrupt-names = "host-wake";
-	};
 };
 
 &usbotg1 {
@@ -284,7 +306,24 @@
 	status = "disabled";
 };
 
+/*
+ * imx91.dtsi leaves the TMU disabled, so cpu-thermal has no sensor and
+ * no thermal zone registers. Enable it as NXP's i.MX91 boards do.
+ */
+&tempsense0 {
+	status = "okay";
+};
+
+/*
+ * The SOM wires WDOG_ANY (MPU_WDOG_B) through R35 to the PMIC's WDOG_B
+ * input, as on NXP's i.MX93 EVK. Without fsl,ext-reset-output the
+ * imx7ulp driver leaves CS[INT]=0 and a wdog3 timeout only wraps the
+ * counter instead of resetting the board.
+ */
 &wdog3 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&pinctrl_wdog>;
+	fsl,ext-reset-output;
 	status = "okay";
 };
 
@@ -376,9 +415,9 @@
 		>;
 	};
 
-	pinctrl_usdhc3_wlan: usdhc3wlangrp {
+	pinctrl_board_id0: boardid0grp {
 		fsl,pins = <
-			MX91_PAD_CCM_CLKO1__GPIO3_IO26			0x31e
+			MX91_PAD_CCM_CLKO1__GPIO3_IO26			0x01e
 		>;
 	};
 
@@ -397,6 +436,12 @@
 	pinctrl_pmic: pmicgrp {
 		fsl,pins = <
 			MX91_PAD_PDM_BIT_STREAM1__GPIO1_IO10	0x31e /* PMIC_IRQ_B */
+		>;
+	};
+
+	pinctrl_wdog: wdoggrp {
+		fsl,pins = <
+			MX91_PAD_WDOG_ANY__WDOG1_WDOG_ANY	0x31e
 		>;
 	};
 

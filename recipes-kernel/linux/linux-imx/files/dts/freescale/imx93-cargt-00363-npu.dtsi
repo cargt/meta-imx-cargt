@@ -1,0 +1,53 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * Copyright 2026 Cargt
+ *
+ * Arm Ethos-U65 NPU for the i.MX 93 00363 SOM.
+ *
+ * On the i.MX 93 the NPU is driven through the Cortex-M33: when an
+ * application opens /dev/ethosu0, Linux starts the M33 through remoteproc with
+ * /lib/firmware/ethosu_firmware, and the ethosu driver sends it inferences over
+ * RPMsg. So while a board boots one of these device trees, the M33 belongs to
+ * Linux and cannot run other firmware. The plain board device trees leave the
+ * NPU off.
+ *
+ * The vring, vdev buffer and resource table regions are already reserved in
+ * imx93-cargt-00363-osm-som.dts. This adds the M33's 16 MB DDR region at
+ * 0xa5000000 (as in imx93-cargt-00363-rpmsg.dtsi) and a 64 MB NPU tensor
+ * arena at 0xa8000000, both inside the first 1 GB of DDR so the same device
+ * tree works on 1 GB and 2 GB SOMs.
+ */
+
+/ {
+	reserved-memory {
+		m33_reserved: m33@a5000000 {
+			reg = <0 0xa5000000 0 0x1000000>;
+			no-map;
+		};
+
+		ethosu_mem: ethosu_region@a8000000 {
+			compatible = "shared-dma-pool";
+			reusable;
+			reg = <0 0xa8000000 0 0x4000000>;
+		};
+	};
+
+	ethosu {
+		compatible = "arm,ethosu";
+		fsl,cm33-proc = <&cm33>;
+		memory-region = <&ethosu_mem>;
+		power-domains = <&mlmix>;
+	};
+};
+
+&cm33 {
+	clocks = <&clk IMX93_CLK_CM33_GATE>;
+	mbox-names = "tx", "rx", "rxdb";
+	mboxes = <&mu1 0 1>,
+		 <&mu1 1 1>,
+		 <&mu1 3 1>;
+	memory-region = <&vdevbuffer>, <&vdev0vring0>, <&vdev0vring1>,
+			<&vdev1vring0>, <&vdev1vring1>, <&rsc_table>;
+	fsl,startup-delay-ms = <500>;
+	status = "okay";
+};

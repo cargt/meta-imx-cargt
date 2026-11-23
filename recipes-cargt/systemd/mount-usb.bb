@@ -4,6 +4,8 @@ inherit systemd
 SYSTEMD_AUTO_ENABLE = "enable"
 SYSTEMD_SERVICE:${PN} = "mount-usb@.service"
 
+S = "${UNPACKDIR}"
+
 SRC_URI:append = " file://mount-usb@.service \
                   file://mount-usb.rules"
 FILES:${PN} = "${systemd_unitdir}/system/mount-usb@.service ${sysconfdir}/udev/rules.d/*"

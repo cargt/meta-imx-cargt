@@ -36,6 +36,7 @@ IMAGE_INSTALL += " \
     ${@bb.utils.contains('MACHINE_FEATURES', 'lora', 'sx1302-hal lora-packet-forwarder-systemd','', d)} \
     imx-test \
     firmwared \
+    cargt-network-config \
     packagegroup-imx-core-tools \
     packagegroup-imx-security \
     curl \
@@ -53,7 +54,6 @@ IMAGE_INSTALL += " \
     tmux \
     mc \
     git \
-    ${@bb.utils.contains('DISTRO_FEATURES', 'connman', 'connman-tools connman-tests connman-client', '', d)} \
     ${@bb.utils.contains('DISTRO_FEATURES', 'networkmanager', 'networkmanager networkmanager-nmcli', '', d)} \
     dtc \
     libiio libiio-tests \
@@ -69,6 +69,7 @@ IMAGE_INSTALL += " \
     teleport \
     swupdate swupdate-progress swupdate-www \
     grow-data-part \
+    ${@bb.utils.contains('WKS_FILE', 'cargt-dev.wks.in', bb.utils.contains('MACHINE_FEATURES', 'optee', 'optee-storage-data', '', d), '', d)} \
     board-version \
     v4l-utils \
 "
@@ -83,13 +84,23 @@ DOCKER:mx8-nxp-bsp = "docker"
 
 export IMAGE_BASENAME = "cargt-image-chrome"
 
+# Only images that still install Chromium get its launcher (the stress image
+# removes it on the i.MX 91)
+CHROMIUM_LAUNCHER = "${@bb.utils.contains('CORE_IMAGE_EXTRA_INSTALL', 'chromium-ozone-wayland', '1', '', d)}"
+
 ROOTFS_POSTPROCESS_COMMAND:append = "install_launchers; "
 
 install_launchers() {
+    # No Weston on SoCs without wayland in DISTRO_FEATURES (the i.MX 91)
+    [ -f ${IMAGE_ROOTFS}${sysconfdir}/xdg/weston/weston.ini ] || return 0
     printf "\n[launcher]\nicon=/usr/share/weston/terminal.png\npath=/usr/bin/weston-terminal" >> ${IMAGE_ROOTFS}${sysconfdir}/xdg/weston/weston.ini    
-    if ! grep -q "icon=/usr/share/weston/icon/chromium.png" ${IMAGE_ROOTFS}${sysconfdir}/xdg/weston/weston.ini
+    if [ -n "${CHROMIUM_LAUNCHER}" ] && \
+       ! grep -q "icon=/usr/share/weston/icon/chromium.png" ${IMAGE_ROOTFS}${sysconfdir}/xdg/weston/weston.ini
     then
-       printf "\n[launcher]\nicon=/usr/share/weston/icon/chromium.png\npath=QMLSCENE_DEVICE=softwarecontext /usr/lib/chromium/chromium-bin --use-gl=egl --ozone-platform=wayland --disable-features=VizDisplayCompositor --no-sandbox --no-first-run --start-maximized \n\n" >> ${IMAGE_ROOTFS}${sysconfdir}/xdg/weston/weston.ini
+       # The chromium wrapper sets the GL flags meta-imx chose for this SoC;
+       # chromium-bin --use-gl=egl falls back to software rendering on
+       # Chromium 142 (ANGLE only).
+       printf "\n[launcher]\nicon=/usr/share/weston/icon/chromium.png\npath=/usr/bin/chromium --no-sandbox --no-first-run --start-maximized\n\n" >> ${IMAGE_ROOTFS}${sysconfdir}/xdg/weston/weston.ini
     fi    
 }
 
@@ -98,5 +109,3 @@ nfs_symlink() {
     ln -fs ${IMAGE_ROOTFS} ${TMPDIR}/../rootfs
 }
 
-# GPU/CPU stress and benchmark tools for i.MX 95 bring-up
-IMAGE_INSTALL:append:mx95-nxp-bsp = " stress-ng glmark2"
