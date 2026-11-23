@@ -1,0 +1,13 @@
+[Unit]
+Description=Mark an A/B trial boot good
+Documentation=file:///usr/libexec/cargt-ab-boot
+# The boot is good once multi-user.target is reached and SWUpdate (so the
+# next update) is up. A product adds checks in /etc/cargt-ab-boot/commit.d/.
+After=multi-user.target swupdate.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/cargt-ab-boot commit
+
+[Install]
+WantedBy=multi-user.target
