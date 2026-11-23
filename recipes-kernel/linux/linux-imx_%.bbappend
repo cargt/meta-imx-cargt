@@ -253,6 +253,10 @@ SRC_URI += "file://0001-arm64-dts-freescale-register-Cargt-board-dtb-y-entri.pat
 # SRC_URI directly. kernel-yocto auto-merges any .cfg fragment found there.
 SRC_URI += "file://cargt_common_kernel_config_mods.cfg"
 
+# Generic USB Display (GUD) driver, as a module on every machine; only
+# cargt-image-dev installs it (kernel-module-gud).
+SRC_URI += "file://cargt_usb_display_kernel_config_mods.cfg"
+
 # cargt_netfilter applies to every machine: NetworkManager is in every image.
 SRC_URI += "file://cargt_netfilter_kernel_config_mods.cfg \
             ${@bb.utils.contains('MACHINE_FEATURES', 'cargt-router', 'file://cargt_router_kernel_config_mods.cfg', '', d)} \
