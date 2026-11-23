@@ -1,0 +1,9 @@
+# Settings for /usr/libexec/cargt-ab-boot (A/B trial boot after an update)
+
+# Units that must be active before a trial boot is marked good. Keep
+# swupdate.service: an image that can't run SWUpdate can't take the next update.
+#CARGT_AB_REQUIRED_UNITS="swupdate.service"
+
+# Executables run before committing; any non-zero exit leaves the trial
+# uncommitted, so the deadline timer reboots and U-Boot counts a failed boot.
+#CARGT_AB_HOOK_DIR=/etc/cargt-ab-boot/commit.d
