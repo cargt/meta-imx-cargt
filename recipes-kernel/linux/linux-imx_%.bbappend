@@ -236,6 +236,10 @@ SRC_URI += "${@bb.utils.contains('MACHINE_FEATURES', 'cargt-router', 'file://car
             ${@bb.utils.contains('MACHINE_FEATURES', 'ST7789T3', 'file://cargt_st7789t3_kernel_config_mods.cfg', '', d)} \
             "
 
+# Generic USB Display (GUD) driver, as a module on every machine; only
+# cargt-image-dev installs it (kernel-module-gud).
+SRC_URI += "file://cargt_usb_display_kernel_config_mods.cfg"
+
 # cargt-imx-rt distro: NXP Real-time Edge PREEMPT_RT kernel. real-time-edge-linux
 # linux_6.18.20 is lf-6.18.20 plus PREEMPT_RT/TSN/DSA, and every Cargt patch above
 # applies to it unchanged. The REAL_TIME_EDGE_LINUX_* pin comes from
