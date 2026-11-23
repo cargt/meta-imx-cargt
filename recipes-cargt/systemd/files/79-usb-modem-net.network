@@ -1,0 +1,21 @@
+# USB network drivers that cellular modems use for their data port. A USB
+# Ethernet dongle with one of these drivers matches as well and still works,
+# but it never takes the default route away from on-board Ethernet.
+# This file sorts before oe-core's catch-all 80-wired.network, which would
+# otherwise give these ports a metric-10 default route over the SIM.
+[Match]
+Driver=cdc_ether rndis_host cdc_ncm
+# Leave NFS-root / kernel-ip= boots alone (as oe-core's 80-wired.network)
+KernelCommandLine=!nfsroot
+KernelCommandLine=!ip
+
+[Link]
+RequiredForOnline=no
+
+[Network]
+DHCP=yes
+
+[DHCP]
+UseMTU=yes
+ClientIdentifier=mac
+RouteMetric=2048

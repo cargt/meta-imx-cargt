@@ -35,6 +35,8 @@ SRC_URI += "file://10-bridge.netdev \
             file://50-cargt-networkmanager-wait-online.conf \
             file://00-cargt-networkd-on.preset \
             file://00-cargt-networkd-off.preset \
+            file://79-usb-modem-net.network \
+            file://50-cargt-usb-modem-route-metric.conf \
         "
 
 CARGT_NM = "${@bb.utils.contains('DISTRO_FEATURES', 'networkmanager', 'true', 'false', d)}"
@@ -56,11 +58,16 @@ do_install() {
         install -Dm 0644 ${UNPACKDIR}/50-br0-member-eth0.network ${D}${sysconfdir}/systemd/network/
         install -Dm 0644 ${UNPACKDIR}/51-br0-member-eth1.network ${D}${sysconfdir}/systemd/network/
         install -Dm 0644 ${UNPACKDIR}/52-br0-member-wlan0.network ${D}${sysconfdir}/systemd/network/
+        # USB cellular modem data ports: DHCP, but never the preferred default route
+        install -Dm 0644 ${UNPACKDIR}/79-usb-modem-net.network ${D}${sysconfdir}/systemd/network/
     elif ${CARGT_NM}; then
         # NetworkManager owns every Ethernet interface. oe-core's catch-all
         # 80-wired.network isn't installed on NetworkManager distros
         # (systemd-conf's dhcp-ethernet is off, see cargt-imx-base.inc), so
         # networkd only touches interfaces named in this package's files.
+        # Modem data ports only as a fallback default route in NetworkManager
+        install -Dm 0644 ${UNPACKDIR}/50-cargt-usb-modem-route-metric.conf \
+            ${D}${sysconfdir}/NetworkManager/conf.d/50-cargt-usb-modem-route-metric.conf
         if ${CARGT_MM_AP}; then
             install -Dm 0644 ${UNPACKDIR}/52-wlan0.network ${D}${sysconfdir}/systemd/network/
         fi
@@ -69,6 +76,8 @@ do_install() {
         # networkd run DHCP on eth0/eth1 rather than leaving them unmanaged
         install -Dm 0644 ${UNPACKDIR}/50-eth0-dhcp.network ${D}${sysconfdir}/systemd/network/
         install -Dm 0644 ${UNPACKDIR}/51-eth1-dhcp.network ${D}${sysconfdir}/systemd/network/
+        # USB cellular modem data ports: DHCP, but never the preferred default route
+        install -Dm 0644 ${UNPACKDIR}/79-usb-modem-net.network ${D}${sysconfdir}/systemd/network/
         if ${CARGT_MM_AP}; then
             install -Dm 0644 ${UNPACKDIR}/52-wlan0.network ${D}${sysconfdir}/systemd/network/
         fi
