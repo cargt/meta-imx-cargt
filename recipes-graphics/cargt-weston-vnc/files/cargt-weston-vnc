@@ -68,5 +68,8 @@ mirror-of=$output
 EOT
 mv "$dir/weston.ini.new" "$dir/weston.ini"
 echo "XDG_CONFIG_HOME=$dir" > "$dir/env"
-echo "cargt-weston-vnc: mirroring $output on port 5900"
+# Log the certificate fingerprint, so a viewer (or the rack manager) can
+# pin it instead of trusting a self-signed certificate blindly.
+fp=$(openssl x509 -noout -fingerprint -sha256 -in "$conf/tls.crt" 2>/dev/null)
+echo "cargt-weston-vnc: mirroring $output on port 5900, certificate ${fp:-fingerprint unreadable}"
 exit 0

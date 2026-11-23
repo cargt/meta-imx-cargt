@@ -1,0 +1,17 @@
+#%PAM-1.0
+# Login for Weston's VNC backend (cargt-weston-vnc). The viewer logs in as
+# the user Weston runs as (root on i.MX), with that user's password.
+#
+# Empty passwords: refused unless the image sets
+# CARGT_WESTON_VNC_EMPTY_PASSWORD = "1" (then pam_unix gets "nullok"; the
+# stock "nullok_secure" can't work here because Weston gives PAM no tty).
+#
+# Lockout: after 5 failed logins in 15 minutes, VNC refuses that user for
+# 10 minutes (pam_faillock; even_deny_root because Weston runs as root).
+# Only this file uses pam_faillock, so console and SSH logins are never
+# locked. The tally is in /run/faillock and clears on reboot.
+auth     required      pam_faillock.so preauth deny=5 fail_interval=900 unlock_time=600 even_deny_root root_unlock_time=600
+auth     sufficient    pam_unix.so @NULLOK@
+auth     [default=die] pam_faillock.so authfail deny=5 fail_interval=900 unlock_time=600 even_deny_root root_unlock_time=600
+account  required      pam_faillock.so
+account  required      pam_unix.so
