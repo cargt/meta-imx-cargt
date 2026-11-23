@@ -117,3 +117,8 @@ CARGT_FEED_RELEASE ?= "wrynose"
 PACKAGE_FEED_URIS ?= "${CARGT_FEED_BASE}/${CARGT_FEED_RELEASE}"
 PACKAGE_FEED_BASE_PATHS ?= ""
 PACKAGE_FEED_ARCHS ?= "all ${TUNE_PKGARCH} ${@d.getVar('MACHINE_SOCARCH') or ''} ${MACHINE_ARCH}"
+
+# teleport (cargt-image-dev, cargt-image-chrome) is under the Teleport
+# Community Edition License, flagged "commercial". Accept only that recipe's
+# flag, not every commercial package.
+LICENSE_FLAGS_ACCEPTED += "commercial_teleport"
