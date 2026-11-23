@@ -15,7 +15,11 @@ RequiredForOnline=no
 [Network]
 DHCP=yes
 
-[DHCP]
+[DHCPv4]
 UseMTU=yes
 ClientIdentifier=mac
+RouteMetric=2048
+
+# Router-advertisement routes too, so a modem offering IPv6 doesn't win either
+[IPv6AcceptRA]
 RouteMetric=2048

@@ -1,9 +1,9 @@
-SUMMARY = "Cargt systemd-networkd configuration"
-DESCRIPTION = "Ethernet/bridge/WLAN/CAN .network and .netdev files for \
-systemd-networkd, chosen by the distro's network manager and the machine's \
-features, plus the networkd wait-online drop-in. On NetworkManager distros \
-networkd runs only on machines that need it (MACHINE_FEATURES can or \
-morsemicro-ap), limited to those interfaces."
+SUMMARY = "Cargt network configuration for systemd-networkd and NetworkManager"
+DESCRIPTION = "Ethernet/bridge/WLAN/CAN/USB-modem .network and .netdev files \
+for systemd-networkd, its preset and wait-online drop-in, and NetworkManager \
+conf.d drop-ins, chosen by the distro's network manager and the machine's \
+features. On NetworkManager distros networkd runs only on machines that need \
+it (MACHINE_FEATURES can or morsemicro-ap), limited to those interfaces."
 LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda2f7b4f302"
 
