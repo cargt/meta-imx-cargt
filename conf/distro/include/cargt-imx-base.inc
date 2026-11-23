@@ -12,6 +12,12 @@ POKY_DEFAULT_DISTRO_FEATURES_IMX_REMOVE             ?= "wayland"
 POKY_DEFAULT_DISTRO_FEATURES_IMX_REMOVE:mx6-nxp-bsp ?= "wayland vulkan"
 POKY_DEFAULT_DISTRO_FEATURES_IMX_REMOVE:mx7-nxp-bsp ?= "wayland vulkan"
 DISTRO_FEATURES:remove = "pulseaudio"
+# No oFono: ModemManager (with NetworkManager) is the cellular stack, and
+# oFono ran beside it and probed the same modems. oe-core's default "3g"
+# feature pulls it in through packagegroup-base-3g and, on
+# cargt-imx-xwayland-connman, through ConnMan's 3g PACKAGECONFIG, which follows
+# the same distro feature; removing "3g" drops both.
+DISTRO_FEATURES:remove = "3g"
 DISTRO_FEATURES:append = " opencl"
 
 POKY_DEFAULT_DISTRO_FEATURES:append = " ${POKY_DEFAULT_DISTRO_FEATURES_IMX_APPEND}"
