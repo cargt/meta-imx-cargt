@@ -50,11 +50,15 @@ IMAGE_INSTALL += " \
     board-version \
 "
 
-# No cellular/dial-up stack in core: cargt-image-dev and -chrome carry ppp and
-# ModemManager. Core installs NetworkManager's daemon, Wi-Fi plugin and nmcli
-# rather than the "networkmanager" meta-package, which recommends every plugin:
-# Bluetooth needs WWAN, WWAN needs modemmanager, and PPP needs ppp.
-# (BAD_RECOMMENDATIONS would be neater, but package_deb ignores it.)
+# No cellular/dial-up stack in core, by design: cargt-image-dev and -chrome
+# carry ppp and ModemManager. Core installs NetworkManager's daemon, Wi-Fi
+# plugin and nmcli rather than the "networkmanager" meta-package, which
+# recommends every plugin: Bluetooth needs WWAN, WWAN needs modemmanager, and
+# PPP needs ppp. (BAD_RECOMMENDATIONS would be neater, but package_deb ignores
+# it.) So core has no cellular data (e.g. a LEXI-R10) and no NetworkManager
+# Bluetooth PAN/DUN. A product on core that needs them adds
+# "modemmanager networkmanager-wwan" (plus "ppp" for dial-up modems, and
+# "networkmanager-bluetooth" for Bluetooth tethering) to its IMAGE_INSTALL.
 
 CLINFO              ?= ""
 CLINFO:imxgpu        = "clinfo"
