@@ -57,6 +57,7 @@ IMAGE_INSTALL += " \
     libiio libiio-tests \
     packagegroup-core-buildessential \
     kernel-modules \
+    kernel-module-gud \
     kernel-dev \
     kernel-devsrc \
     libp11 opensc openssl-bin \
