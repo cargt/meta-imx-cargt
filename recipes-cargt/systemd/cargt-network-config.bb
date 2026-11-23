@@ -24,8 +24,8 @@ S = "${WORKDIR}"
 
 SRC_URI += "file://10-bridge.netdev \
             file://20-bridge.network \
-            file://50-br0-member-eth0.network \
             file://50-eth0.network \
+            file://50-br0-member-eth0.network \
             file://51-eth1.network \
             file://51-eth-lan.network \
             file://51-br0-member-eth1.network \
@@ -83,8 +83,9 @@ do_install() {
     fi
 
     # On NetworkManager distros this preset decides, per machine, whether
-    # networkd runs (on systemd 255 only presets enable it). Without anything for it to manage it stays off,
-    # so the image has exactly one network manager.
+    # networkd runs (on systemd 255 only presets enable it). Without anything
+    # for it to manage it stays off, so the image has exactly one network
+    # manager.
     if ${CARGT_NM}; then
         if [ -n "${CARGT_NETWORKD_MATCH}" ]; then
             install -Dm 0644 ${WORKDIR}/00-cargt-networkd-on.preset \
