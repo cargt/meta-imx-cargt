@@ -37,7 +37,10 @@ get_current_root_device()
 
 	[ -n "$CURRENT_ROOT" ] || fail "no root= in /proc/cmdline"
 
-	# The A/B swap below needs a device node ending in partition 1 or 2
+	# The A/B swap below needs a device node ending in partition 1 or 2.
+	# Every Cargt i.MX U-Boot env passes root=/dev/mmcblk<dev>p<part>; a
+	# machine using root=PARTUUID= or LABEL= is refused here, and
+	# cargt-ab-boot's booted_part would never commit a trial on it.
 	case "$CURRENT_ROOT" in
 		/dev/*[!0-9][12]) ;;
 		*) fail "unsupported root=$CURRENT_ROOT" ;;
@@ -117,9 +120,13 @@ switch_boot_part()
 	[ -n "$(fw_printenv -n script 2>/dev/null)" ] || SCRIPT_LINE="script=boot.scr"
 
 	if [ "$TRIAL" = "1" ]; then
-		# The board's own boot command, saved the first time. bootcmd
-		# already running cargt_ab_bootcmd without a saved original means
-		# the environment was edited by hand; don't guess.
+		# The board's own boot command, saved the first time and kept
+		# after that. bootcmd already running cargt_ab_bootcmd without a
+		# saved original means the environment was edited by hand; don't
+		# guess. If a board's U-Boot is later reflashed (uuu) but its env
+		# is not wiped, the saved command keeps running instead of the new
+		# U-Boot's default bootcmd: wipe the env when reflashing U-Boot,
+		# or reset bootcmd and delete cargt_ab_bootcmd_orig by hand.
 		ORIG_BOOTCMD=$(fw_printenv -n cargt_ab_bootcmd_orig 2>/dev/null)
 		if [ -z "$ORIG_BOOTCMD" ]; then
 			ORIG_BOOTCMD=$(fw_printenv -n bootcmd 2>/dev/null)
