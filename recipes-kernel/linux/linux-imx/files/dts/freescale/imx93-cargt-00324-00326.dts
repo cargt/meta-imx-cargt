@@ -37,6 +37,29 @@
 		 enable-active-low;
 	 };
 
+	/*
+	 * VSD_3V3. On the 00324 SOM, SD2_RESET_B (GPIO3_IO07) is SD2_nRST,
+	 * which goes through R38 (0R) to PMIC_SW_EN, the PCA9451A's SW_EN
+	 * input (U30 pin 12). High switches VSD_3V3 on. Same wiring as
+	 * NXP's imx93-11x11-evk reg_usdhc2_vmmc. Without a node claiming it
+	 * the pad stays at its reset default (GPIO input, pull-down) and
+	 * SW_EN reads low. Keep it always on and don't hang it off usdhc2
+	 * as vmmc-supply, so nothing turns it off. U-Boot drives it the
+	 * same way.
+	 */
+	reg_vsd_3v3: regulator-vsd-3v3 {
+		compatible = "regulator-fixed";
+		pinctrl-names = "default";
+		pinctrl-0 = <&pinctrl_reg_usdhc2_vmmc>;
+		regulator-name = "VSD_3V3";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		gpio = <&gpio3 7 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		regulator-boot-on;
+		regulator-always-on;
+	};
+
 	 wm8524: audio-codec {
 		 #sound-dai-cells = <0>;
 		 compatible = "wlf,wm8524";
