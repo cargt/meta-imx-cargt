@@ -4,6 +4,8 @@ inherit systemd
 SYSTEMD_AUTO_ENABLE = "enable"
 SYSTEMD_SERVICE:${PN} = "kea-ctrl-agent.service"
 
+S = "${UNPACKDIR}"
+
 SRC_URI:append = " file://kea-ctrl-agent.service \
                   "
 FILES:${PN} = "${systemd_unitdir}/system/kea-ctrl-agent.service \

@@ -1,0 +1,5 @@
+#include <configs/imx91-cargt-00363-osm-som_defconfig>
+
+CONFIG_DEFAULT_DEVICE_TREE="imx91-cargt-00363-00428"
+CONFIG_DEFAULT_FDT_FILE="boot/imx91-cargt-00363-00428.dtb"
+CONFIG_USB_TCPC=y

@@ -18,7 +18,7 @@ REQUIRED_DISTRO_FEATURES = "wayland"
 
 DEPENDS = " \
     libxkbcommon \
-    lvgl \
+    lvgl-guider \
     wayland \
     libdrm \
     wayland-native \
@@ -30,8 +30,11 @@ inherit cmake
 inherit features_check
 inherit pkgconfig
 
-TARGET_CFLAGS += "-I${RECIPE_SYSROOT}/${includedir}/lvgl"
-TARGET_CFLAGS += "-I${RECIPE_SYSROOT}/${includedir}/lvgl/src"
+# lvgl-guider installs under lvgl-guider/ so it can't clash with meta-oe's lvgl
+TARGET_CFLAGS += "-I${STAGING_INCDIR}/lvgl-guider/lvgl"
+TARGET_CFLAGS += "-I${STAGING_INCDIR}/lvgl-guider/lvgl/src"
+TARGET_CFLAGS += "-I${STAGING_INCDIR}/lvgl-guider"
+TARGET_LDFLAGS += "-L${STAGING_LIBDIR}/lvgl-guider"
 
 do_install:append () {
 

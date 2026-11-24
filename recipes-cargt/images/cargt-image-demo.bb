@@ -1,5 +1,8 @@
 LICENSE = "MIT"
 
+# No debug-symbols rootfs by default (cargt-image-dev turns it on);
+# IMAGE_GEN_DEBUGFS = "1" in local.conf still builds one.
+IMAGE_GEN_DEBUGFS ?= "0"
 require recipes-cargt/images/cargt-image-dev.bb
 
 
@@ -25,7 +28,8 @@ install_launchers() {
     fi    
     if ! grep -q "icon=/usr/share/weston/icon/chromium.png" ${IMAGE_ROOTFS}${sysconfdir}/xdg/weston/weston.ini
     then
-       printf "\n[launcher]\nicon=/usr/share/weston/icon/chromium.png\npath=QMLSCENE_DEVICE=softwarecontext /usr/lib/chromium//chromium-bin --use-gl=egl --ozone-platform=wayland --disable-features=VizDisplayCompositor --no-sandbox\n\n" >> ${IMAGE_ROOTFS}${sysconfdir}/xdg/weston/weston.ini
+       # the chromium wrapper sets the GL flags meta-imx chose for this SoC
+       printf "\n[launcher]\nicon=/usr/share/weston/icon/chromium.png\npath=/usr/bin/chromium --no-sandbox\n\n" >> ${IMAGE_ROOTFS}${sysconfdir}/xdg/weston/weston.ini
     fi    
     if ! grep -q "HOME=/root/" ${IMAGE_ROOTFS}${sysconfdir}/default/weston
     then

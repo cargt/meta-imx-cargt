@@ -1,0 +1,28 @@
+#!/bin/sh
+# Opens a page with WPE WebKit in a maximized Weston window.
+# usage: cargt-webkit-browser [URL]
+# With no URL it opens the start page, which has an address box. If cog is
+# already running, the URL opens in its window instead, so the panel icon
+# goes back to the start page.
+#
+# Uses MiniBrowser where WebKit is built with it, otherwise cog. The i.MX 95
+# needs MiniBrowser: cog's Wayland platform needs
+# eglCreateWaylandBufferFromImageWL, which its Mali driver doesn't have.
+url=${1:-file:///usr/share/cargt-webkit-browser/start.html}
+minibrowser=/usr/libexec/wpe-webkit-2.0/MiniBrowser
+
+# On Vivante GPUs (galcore), WebKit's Skia GPU painting makes the GPU hit an
+# MMU fault that galcore 6.4.11 never recovers from, and the whole display
+# freezes. Paint on the CPU instead; compositing still uses the GPU. Set
+# WEBKIT_SKIA_ENABLE_CPU_RENDERING=0 to go back to GPU painting.
+if [ -e /dev/galcore ]; then
+    export WEBKIT_SKIA_ENABLE_CPU_RENDERING=${WEBKIT_SKIA_ENABLE_CPU_RENDERING:-1}
+fi
+
+if [ -x "$minibrowser" ]; then
+    exec "$minibrowser" --maximized "$url"
+fi
+if pidof cog >/dev/null && cogctl open "$url" 2>/dev/null; then
+    exit 0
+fi
+COG_PLATFORM_WL_VIEW_MAXIMIZE=1 exec cog -P wl "$url"

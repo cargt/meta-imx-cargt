@@ -4,6 +4,8 @@ inherit systemd
 SYSTEMD_AUTO_ENABLE = "enable"
 SYSTEMD_SERVICE:${PN} = "nftables.service"
 
+S = "${UNPACKDIR}"
+
 SRC_URI:append = " file://nftables.service \
                    file://nftables.conf \
                   "

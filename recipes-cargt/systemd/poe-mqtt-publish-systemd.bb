@@ -6,6 +6,8 @@ SYSTEMD_SERVICE:${PN} = "poe-mqtt-publish.service \
                           poe-mqtt-publish.timer \
 "
 
+S = "${UNPACKDIR}"
+
 SRC_URI:append = " file://poe-mqtt-publish.service \
                     file://poe-mqtt-publish.timer \
 "
