@@ -107,6 +107,15 @@ switch_boot_part()
 {
 	BOOTENV=/data/swupdate/bootenv.txt
 
+	# bsp_bootcmd's loadbootscript loads ${script}; with script unset, U-Boot
+	# loads ${bootfile} instead, which a network boot (dhcp/tftp <file>)
+	# leaves set, and a saveenv keeps. The board then sources that file (for
+	# example a devicetree), fails and stops at the U-Boot prompt on every
+	# boot, whichever slot. Name the script U-Boot's defaults use; Cargt
+	# images have none, so the boot goes on to the kernel.
+	SCRIPT_LINE=
+	[ -n "$(fw_printenv -n script 2>/dev/null)" ] || SCRIPT_LINE="script=boot.scr"
+
 	if [ "$TRIAL" = "1" ]; then
 		# The board's own boot command, saved the first time. bootcmd
 		# already running cargt_ab_bootcmd without a saved original means
@@ -121,6 +130,7 @@ switch_boot_part()
 		fi
 
 		{
+			[ -z "$SCRIPT_LINE" ] || echo "$SCRIPT_LINE"
 			echo "cargt_ab_bootcmd_orig=$ORIG_BOOTCMD"
 			cat <<-'EOF'
 			cargt_ab_bootcmd=if test "${upgrade_available}" = 1; then if test -z "${bootcount}"; then setenv bootcount 0; fi; setexpr bootcount ${bootcount} + 1; if itest ${bootcount} -gt ${bootlimit}; then echo "A/B: slot ${mmcpart} failed ${bootlimit} trial boots"; run cargt_ab_fallback; else echo "A/B: trial boot ${bootcount} of ${bootlimit}, slot ${mmcpart}"; saveenv; if test "${sec_boot}" != yes; then mmc dev ${mmcdev}; if test -e mmc ${mmcdev}:${mmcpart} ${image} && test -e mmc ${mmcdev}:${mmcpart} ${fdtfile}; then echo "A/B: slot ${mmcpart} has its kernel and devicetree"; else echo "A/B: slot ${mmcpart} has no kernel or devicetree"; run cargt_ab_fallback; fi; fi; fi; fi; run cargt_ab_bootcmd_orig; if test "${upgrade_available}" = 1; then echo "A/B: slot ${mmcpart} did not boot"; run cargt_ab_fallback; reset; fi
@@ -136,6 +146,7 @@ switch_boot_part()
 		} > "$BOOTENV" || fail "writing $BOOTENV failed"
 	else
 		{
+			[ -z "$SCRIPT_LINE" ] || echo "$SCRIPT_LINE"
 			echo "upgrade_available=0"
 			echo "bootcount=0"
 			echo "cargt_ab_status=switched-$UPDATE_PART"
