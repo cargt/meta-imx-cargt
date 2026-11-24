@@ -13,8 +13,8 @@
 # ignores input from a second seat.
 #
 # Off switch: touch /data/weston-vnc/disabled, then restart weston.
-# Pick a display other than the first connected one: write its connector
-# name (e.g. HDMI-A-1) to /data/weston-vnc/output.
+# Pick a display other than the first connected one: write its Weston
+# output name (e.g. HDMI-A-1, as in weston.log) to /data/weston-vnc/output.
 conf=/data/weston-vnc
 dir=/run/cargt-weston
 # Frames per second sent to the viewer at most.
@@ -26,12 +26,23 @@ if [ ! -s "$conf/tls.key" ] || [ ! -s "$conf/tls.crt" ]; then
     exit 0
 fi
 
+# When cargt-weston-spi-panel points Weston at one card (--drm-device, for a
+# GUD USB display), Weston drives only that card's connectors, so mirror one
+# of those.
+card=$(sed -n 's/^CARGT_WESTON_ARGS=.*--drm-device=\(card[0-9]*\).*/\1/p' "$dir/env" 2>/dev/null)
 output=$(cat "$conf/output" 2>/dev/null)
 if [ -z "$output" ]; then
-    for s in /sys/class/drm/card*-*/status; do
+    for s in /sys/class/drm/${card:-card*}-*/status; do
         [ "$(cat "$s" 2>/dev/null)" = connected ] || continue
         output=${s%/status}
-        output=${output##*/card[0-9]-}
+        output=${output##*/}
+        output=${output#card*-}
+        # The kernel and Weston name connectors alike ("HDMI-A-1"), except
+        # for types newer than Weston's name table, which it calls
+        # UNNAMED-<n>: the SPI panel (mipi-dbi) and a GUD USB display.
+        case "${output%-*}" in
+            Writeback|SPI|USB) output=UNNAMED-${output##*-} ;;
+        esac
         break
     done
 fi
@@ -41,8 +52,8 @@ if [ -z "$output" ]; then
 fi
 
 # cargt-weston-spi-panel (weston-init, same weston.service) runs first on
-# every start and empties $dir, writing weston.ini there only for the SPI
-# display. So any weston.ini here is its output, never an earlier run of
+# every start and empties $dir, writing weston.ini (and the env file) there
+# only for the SPI display or an opted-in GUD display. So any weston.ini here is its output, never an earlier run of
 # this script, and an early exit above leaves no VNC config behind. Keep
 # that in mind if the SPI panel script ever stops clearing $dir.
 mkdir -p "$dir"
@@ -67,7 +78,9 @@ name=vnc
 mirror-of=$output
 EOT
 mv "$dir/weston.ini.new" "$dir/weston.ini"
-echo "XDG_CONFIG_HOME=$dir" > "$dir/env"
+# Add to the env file, don't replace it: cargt-weston-spi-panel may have
+# written CARGT_WESTON_ARGS there.
+grep -qs '^XDG_CONFIG_HOME=' "$dir/env" || echo "XDG_CONFIG_HOME=$dir" >> "$dir/env"
 # Log the certificate fingerprint, so a viewer (or the rack manager) can
 # pin it instead of trusting a self-signed certificate blindly.
 fp=$(openssl x509 -noout -fingerprint -sha256 -in "$conf/tls.crt" 2>/dev/null)
