@@ -38,9 +38,14 @@ get_current_root_device()
 	[ -n "$CURRENT_ROOT" ] || fail "no root= in /proc/cmdline"
 
 	# Every Cargt i.MX U-Boot env passes root=/dev/mmcblk<dev>p<part>. A
-	# root=PARTUUID=, UUID=, LABEL= or PARTLABEL= is resolved to its device
-	# node (as cargt-ab-boot's booted_part does), so it works too, as long
-	# as it is partition 1 or 2 of the boot disk.
+	# root=PARTUUID= or PARTLABEL= is resolved to its device node (as
+	# cargt-ab-boot's booted_part does), so it works too, but only when
+	# U-Boot works it out for each slot from mmcpart (e.g. part uuid mmc
+	# ${mmcdev}:${mmcpart} uuid, then root=PARTUUID=${uuid}), and the
+	# partition is 1 or 2 of the boot disk. A fixed PARTUUID/PARTLABEL in
+	# the env boots the new kernel on the old rootfs, so the trial never
+	# commits. UUID= and LABEL= can't work: mkfs.ext4 below gives the slot
+	# a new filesystem UUID and no label.
 	case "$CURRENT_ROOT" in
 		/dev/*) ;;
 		*=*) dev=$(findfs "$CURRENT_ROOT" 2>/dev/null) ||
