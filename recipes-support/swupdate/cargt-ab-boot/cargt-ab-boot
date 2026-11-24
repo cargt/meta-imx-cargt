@@ -24,10 +24,13 @@ log() { echo "cargt-ab-boot: $*"; }
 getenv() { fw_printenv -n "$1" 2>/dev/null; }
 
 # The partition number of root= (the slot booted), e.g. 2 for /dev/mmcblk0p2.
-# Every Cargt i.MX U-Boot env passes root=/dev/mmcblk<dev>p<part>; a
-# root=PARTUUID=, UUID=, LABEL= or PARTLABEL= is resolved to its device node
-# first, as update.sh does. Anything that is not partition 1 or 2 gives "",
-# and then a trial is never committed (U-Boot falls back after bootlimit).
+# Every Cargt i.MX U-Boot env passes root=/dev/mmcblk<dev>p<part>. A
+# root=PARTUUID= or PARTLABEL= is resolved to its device node first, as
+# update.sh does; that is only supported when U-Boot works it out for each
+# slot from mmcpart (see update.sh), not as a fixed value in the env.
+# UUID= and LABEL= are not supported (update.sh's mkfs.ext4 changes them).
+# Anything that is not partition 1 or 2 gives "", and then a trial is never
+# committed (U-Boot falls back after bootlimit).
 booted_part()
 {
 	root=$(sed -n 's/.*\broot=\([^ ]*\).*/\1/p' /proc/cmdline)
