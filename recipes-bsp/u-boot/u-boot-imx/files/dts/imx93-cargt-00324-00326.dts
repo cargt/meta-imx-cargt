@@ -30,6 +30,26 @@
 			linux,cma-default;
 		};
 	};
+
+	/*
+	 * VSD_3V3: SD2_RESET_B (GPIO3_IO07) -> R38 -> PMIC_SW_EN, the
+	 * PCA9451A's SW_EN input on the 00324 SOM. High = VSD_3V3 on. The
+	 * regulator uclass probes always-on/boot-on regulators at bind time,
+	 * so U-Boot proper drives the pin high without a consumer. Mirrors
+	 * reg_vsd_3v3 in the kernel DT.
+	 */
+	reg_vsd_3v3: regulator-vsd-3v3 {
+		compatible = "regulator-fixed";
+		pinctrl-names = "default";
+		pinctrl-0 = <&pinctrl_reg_usdhc2_vmmc>;
+		regulator-name = "VSD_3V3";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		gpio = <&gpio3 7 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		regulator-boot-on;
+		regulator-always-on;
+	};
 };
 
 &eqos {
