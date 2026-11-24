@@ -1,15 +1,35 @@
 #!/bin/sh
-# The 00379 mikroBUS display (GLT028240320IS1 on the ST7789T3 tinydrm
-# driver) is a plain SPI framebuffer. G2D needs PXP, which its DTs leave
-# disabled, and its primary plane only scans out RGB565/XRGB8888, so the
-# stock weston.ini (use-g2d=true, gbm-format=argb8888) makes Weston fail.
-# When that display is present, write a pixman/RGB565 copy of weston.ini,
-# with the small Cargt logo so it fits the 320x240 panel, and an
-# environment file that points $XDG_CONFIG_HOME at it, so Weston finds it
-# first (the unit drop-in reads the file). Any other display keeps the
-# stock /etc/xdg/weston/weston.ini and Weston's normal environment.
+# Pick a pixman/RGB565 weston.ini for displays the stock one can't drive:
+#
+# - The 00379 mikroBUS display (GLT028240320IS1 on the ST7789T3 tinydrm
+#   driver) is a plain SPI framebuffer. G2D needs PXP, which its DTs leave
+#   disabled, and its primary plane only scans out RGB565/XRGB8888, so the
+#   stock weston.ini (use-g2d=true, gbm-format=argb8888) makes Weston fail.
+# - A GUD USB display (the gud DRM driver), when the board opts in with the
+#   U-Boot variable cargt_weston_display=gud (fw_setenv cargt_weston_display
+#   gud). G2D can't render to it and it rejects argb8888, and Weston has to
+#   be told which DRM card to use, so it also gets --drm-device=<card>. The
+#   variable lives in the U-Boot environment so it survives image updates.
+#
+# For either, write the pixman/RGB565 copy of weston.ini (with the small
+# Cargt logo on displays narrower than 480 px) and an environment file that
+# points $XDG_CONFIG_HOME at it, so Weston finds it first, and sets
+# $CARGT_WESTON_ARGS (the unit drop-in reads the file; weston.service's
+# ExecStart ends with $CARGT_WESTON_ARGS, which is empty otherwise). Any
+# other board keeps the stock /etc/xdg/weston/weston.ini and Weston's
+# normal environment and command line.
 dir=/run/cargt-weston
 rm -rf "$dir"
+
+# Name of the first DRM card (card0, card1, ...) bound to driver $1.
+card_by_driver() {
+    for c in /sys/class/drm/card[0-9]*; do
+        case "${c##*/}" in *-*) continue ;; esac
+        [ -e "$c/device/driver" ] || continue
+        [ "$(basename "$(readlink -f "$c/device/driver")")" = "$1" ] && { echo "${c##*/}"; return 0; }
+    done
+    return 1
+}
 
 panel_bound() {
     for drv in /sys/class/drm/card*/device/driver; do
@@ -36,13 +56,38 @@ if ! panel_bound && panel_in_dt; then
         i=$((i + 1))
     done
 fi
-panel_bound || exit 0
+
+args=
+if panel_bound; then
+    small=1
+else
+    # GUD: opt-in only. gud loads by modalias once udev sees the adapter,
+    # which can be after Weston starts, so wait up to 30 s for its card.
+    command -v fw_printenv >/dev/null || exit 0
+    [ "$(fw_printenv -n cargt_weston_display 2>/dev/null)" = gud ] || exit 0
+    i=0
+    while ! card=$(card_by_driver gud) && [ $i -lt 30 ]; do
+        sleep 1
+        i=$((i + 1))
+    done
+    if [ -z "$card" ]; then
+        echo "cargt_weston_display=gud, but no GUD display found; using the stock Weston setup" >&2
+        exit 0
+    fi
+    args="--drm-device=$card"
+    w=$(head -n 1 /sys/class/drm/"$card"-*/modes 2>/dev/null | head -n 1)
+    w=${w%%x*}
+    small=0
+    [ -n "$w" ] && [ "$w" -lt 480 ] 2>/dev/null && small=1
+fi
 
 mkdir -p "$dir"
+logo=
+[ "$small" = 1 ] && logo='s|^\(background-image=.*/cargt-background-[a-z]*\)\.png$|\1-small.png|'
 sed -e 's/^use-g2d=.*/use-g2d=false/' \
     -e 's/^gbm-format=.*/gbm-format=rgb565/' \
     -e '/^renderer=/d' \
-    -e 's|^\(background-image=.*/cargt-background-[a-z]*\)\.png$|\1-small.png|' \
+    ${logo:+-e "$logo"} \
     -e '/^\[core\]/a renderer=pixman' \
     /etc/xdg/weston/weston.ini > "$dir/weston.ini"
 # renderer= goes in [core]; add the section if the stock file has none.
@@ -50,5 +95,10 @@ if ! grep -q '^\[core\]' "$dir/weston.ini"; then
     printf '[core]\nrenderer=pixman\n\n' | cat - "$dir/weston.ini" > "$dir/weston.ini.new"
     mv "$dir/weston.ini.new" "$dir/weston.ini"
 fi
-echo "XDG_CONFIG_HOME=$dir" > "$dir/env"
+# The stock weston.ini may not set gbm-format at all; RGB565 is required.
+grep -q '^gbm-format=' "$dir/weston.ini" || sed -i '/^\[core\]/a gbm-format=rgb565' "$dir/weston.ini"
+{
+    echo "XDG_CONFIG_HOME=$dir"
+    [ -n "$args" ] && echo "CARGT_WESTON_ARGS=$args"
+} > "$dir/env"
 exit 0

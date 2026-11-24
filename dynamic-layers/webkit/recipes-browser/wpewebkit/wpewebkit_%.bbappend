@@ -18,3 +18,7 @@ RDEPENDS:${PN}:remove:mx95-nxp-bsp = "libgles2"
 # cog's Wayland platform can't run on the Mali driver (no
 # eglCreateWaylandBufferFromImageWL); MiniBrowser on WPEPlatform can.
 PACKAGECONFIG:append:mx95-nxp-bsp = " wpe-platform minibrowser"
+
+# Vivante GPUs: paint on the CPU for every way WebKit can be started, not just
+# the cargt-webkit-browser launcher (galcore MMU-fault hang).
+RDEPENDS:${PN}:append:imxviv = " wpewebkit-vivante-cpu-painting"
