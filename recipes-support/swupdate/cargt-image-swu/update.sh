@@ -37,10 +37,18 @@ get_current_root_device()
 
 	[ -n "$CURRENT_ROOT" ] || fail "no root= in /proc/cmdline"
 
-	# The A/B swap below needs a device node ending in partition 1 or 2.
-	# Every Cargt i.MX U-Boot env passes root=/dev/mmcblk<dev>p<part>; a
-	# machine using root=PARTUUID= or LABEL= is refused here, and
-	# cargt-ab-boot's booted_part would never commit a trial on it.
+	# Every Cargt i.MX U-Boot env passes root=/dev/mmcblk<dev>p<part>. A
+	# root=PARTUUID=, UUID=, LABEL= or PARTLABEL= is resolved to its device
+	# node (as cargt-ab-boot's booted_part does), so it works too, as long
+	# as it is partition 1 or 2 of the boot disk.
+	case "$CURRENT_ROOT" in
+		/dev/*) ;;
+		*=*) dev=$(findfs "$CURRENT_ROOT" 2>/dev/null) ||
+			fail "can't resolve root=${CURRENT_ROOT}"
+		     CURRENT_ROOT=$dev ;;
+	esac
+
+	# The A/B swap below needs a device node ending in partition 1 or 2
 	case "$CURRENT_ROOT" in
 		/dev/*[!0-9][12]) ;;
 		*) fail "unsupported root=$CURRENT_ROOT" ;;
