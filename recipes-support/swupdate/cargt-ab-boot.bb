@@ -38,4 +38,4 @@ FILES:${PN} += "${libexecdir}/cargt-ab-boot ${sysconfdir}/cargt-ab-boot \
     ${systemd_system_unitdir}/cargt-ab-deadline.service"
 CONFFILES:${PN} = "${sysconfdir}/default/cargt-ab-boot"
 
-RDEPENDS:${PN} = "libubootenv-bin"
+RDEPENDS:${PN} = "libubootenv-bin util-linux-findfs"
