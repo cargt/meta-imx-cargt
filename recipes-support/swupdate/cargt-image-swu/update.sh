@@ -93,10 +93,12 @@ check_no_pending_trial()
 #   bootcount            trial boots so far, counted by U-Boot before booting
 #   bootlimit            failed trial boots allowed before falling back
 #
-# bootcmd counts a trial boot, falls back to the slot in cargt_ab_good once
-# bootcount passes bootlimit, then runs the board's own boot command (kept in
-# cargt_ab_bootcmd_orig). If that returns, the slot could not be loaded (no
-# kernel or devicetree), and a slot on trial falls back at once. The Linux
+# bootcmd counts a trial boot and falls back to the slot in cargt_ab_good
+# once bootcount passes bootlimit, or at once if the slot has no kernel
+# (${image}) or devicetree (${fdtfile}): the board's boot command would then
+# try a network boot, which can retry for ever. Then it runs the board's own
+# boot command (kept in cargt_ab_bootcmd_orig); if that returns on a slot on
+# trial, the kernel did not start, and it falls back too. The Linux
 # side (cargt-ab-boot) sets upgrade_available=0 once the trial boot is good,
 # and reboots a trial boot that never gets there. Outside a trial U-Boot
 # never writes the environment. setexpr and itest work in hex; that does not
@@ -121,7 +123,7 @@ switch_boot_part()
 		{
 			echo "cargt_ab_bootcmd_orig=$ORIG_BOOTCMD"
 			cat <<-'EOF'
-			cargt_ab_bootcmd=if test "${upgrade_available}" = 1; then if test -z "${bootcount}"; then setenv bootcount 0; fi; setexpr bootcount ${bootcount} + 1; if itest ${bootcount} -gt ${bootlimit}; then echo "A/B: slot ${mmcpart} failed ${bootlimit} trial boots"; run cargt_ab_fallback; else echo "A/B: trial boot ${bootcount} of ${bootlimit}, slot ${mmcpart}"; saveenv; fi; fi; run cargt_ab_bootcmd_orig; if test "${upgrade_available}" = 1; then echo "A/B: slot ${mmcpart} did not load"; run cargt_ab_fallback; reset; fi
+			cargt_ab_bootcmd=if test "${upgrade_available}" = 1; then if test -z "${bootcount}"; then setenv bootcount 0; fi; setexpr bootcount ${bootcount} + 1; if itest ${bootcount} -gt ${bootlimit}; then echo "A/B: slot ${mmcpart} failed ${bootlimit} trial boots"; run cargt_ab_fallback; else echo "A/B: trial boot ${bootcount} of ${bootlimit}, slot ${mmcpart}"; saveenv; if test "${sec_boot}" != yes; then mmc dev ${mmcdev}; if test -e mmc ${mmcdev}:${mmcpart} ${image} && test -e mmc ${mmcdev}:${mmcpart} ${fdtfile}; then echo "A/B: slot ${mmcpart} has its kernel and devicetree"; else echo "A/B: slot ${mmcpart} has no kernel or devicetree"; run cargt_ab_fallback; fi; fi; fi; fi; run cargt_ab_bootcmd_orig; if test "${upgrade_available}" = 1; then echo "A/B: slot ${mmcpart} did not boot"; run cargt_ab_fallback; reset; fi
 			cargt_ab_fallback=echo "A/B: falling back to slot ${cargt_ab_good}"; setenv cargt_ab_status rolled-back-from-${mmcpart}; setenv mmcpart ${cargt_ab_good}; setenv upgrade_available 0; setenv bootcount 0; saveenv
 			bootcmd=run cargt_ab_bootcmd
 			EOF
