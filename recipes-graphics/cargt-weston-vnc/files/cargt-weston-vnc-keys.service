@@ -1,0 +1,26 @@
+[Unit]
+Description=Generate the Weston VNC TLS key pair
+# Weston's VNC backend needs a TLS key pair (VeNCrypt X509Plain). Make a
+# self-signed one once per board, so every board gets its own key instead
+# of one baked into the image. /data keeps it across A/B updates and works
+# with a read-only rootfs.
+# grow-data-part mounts /data on current images; RequiresMountsFor covers an
+# fstab entry. Images without a /data partition have /data as a plain
+# directory on the rootfs, and the key pair goes there (lost on a slot
+# install, then made again).
+After=grow-data-part.service
+RequiresMountsFor=/data
+Before=weston.service
+ConditionPathExists=|!/data/weston-vnc/tls.key
+ConditionPathExists=|!/data/weston-vnc/tls.crt
+
+[Service]
+Type=oneshot
+# The private key is never readable by others, not even before the chmod.
+UMask=0077
+ExecStart=/bin/mkdir -p /data/weston-vnc
+ExecStart=/usr/bin/openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj /CN=%H -keyout /data/weston-vnc/tls.key -out /data/weston-vnc/tls.crt
+ExecStart=/bin/chmod 0600 /data/weston-vnc/tls.key
+
+[Install]
+WantedBy=multi-user.target

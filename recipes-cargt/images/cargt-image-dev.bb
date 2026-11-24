@@ -36,8 +36,16 @@ CORE_IMAGE_EXTRA_INSTALL += " \
     ${@bb.utils.contains('MACHINE_FEATURES', 'gpu', 'packagegroup-fsl-gstreamer1.0 packagegroup-fsl-gstreamer1.0-full', '', d)} \
 "
 
+# Weston VNC (cargt-weston-vnc): mirror the panel to a VNC viewer, with
+# mouse and keyboard. Opt-in, because it opens port 5900 on every interface
+# and every image built on this one would get it: set CARGT_WESTON_VNC = "1"
+# in local.conf, e.g. for test-rack boards. The viewer logs in as root with
+# root's password; see CARGT_WESTON_VNC_EMPTY_PASSWORD in its recipe.
+CARGT_WESTON_VNC ?= "0"
+
 IMAGE_INSTALL += " \
     ${@bb.utils.contains('DISTRO_FEATURES', 'x11 wayland', 'weston-xwayland xterm', '', d)} \
+    ${@'cargt-weston-vnc' if d.getVar('CARGT_WESTON_VNC') == '1' and bb.utils.contains('DISTRO_FEATURES', 'wayland', True, False, d) else ''} \
     ${@bb.utils.contains('MACHINE_FEATURES', 'linux-imx-signature imx-boot-signature u-boot-imx-signature', '','kernel-image kernel-devicetree ', d)} \
     ${@bb.utils.contains('MACHINE_FEATURES', 'lora', 'sx1302-hal lora-packet-forwarder-systemd','', d)} \
     imx-test \
