@@ -1,13 +1,3 @@
-# uboot-config.bbclass computes KCONFIG_CONFIG_ROOTDIR before externalsrc updates B.
-# Re-apply it here at the end of parsing using a lazy ${B} path so devtool builds
-# look in ${WORKDIR}/u-boot-imx-*/<defconfig> instead of ${WORKDIR}/build/<defconfig>.
-python () {
-    um = (d.getVar('UBOOT_MACHINE') or '').strip()
-    if um:
-        import os
-        d.setVar('KCONFIG_CONFIG_ROOTDIR', os.path.join('${B}', um))
-}
-
 do_configure:prepend() {
     # Standalone device tree source files, extracted out of the numbered
     # patches below so they get real git history/diffs instead of being
