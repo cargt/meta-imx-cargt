@@ -1,5 +1,6 @@
 require conf/machine/include/imx-base.inc
 require conf/machine/include/arm/armv8-2a/tune-cortexa55.inc
+require conf/machine/include/cargt-wireless.inc
 
 MACHINE_FEATURES += "pci gpu"
 MACHINE_FEATURES:append:use-nxp-bsp = " optee"

@@ -1,8 +1,10 @@
 require conf/machine/include/imx-base.inc
 require conf/machine/include/arm/armv8-2a/tune-cortexa55.inc
+require conf/machine/include/cargt-wireless.inc
 
-MACHINE_FEATURES += "pci wifi bluetooth"
-MACHINE_FEATURES:append:use-nxp-bsp = " dpdk optee nxpwifi-all-sdio"
+# No "pci": the i.MX 91 has no PCIe. Wi-Fi/Bluetooth come from CARGT_WIRELESS
+# (cargt-wireless.inc), set by the SOM include or the machine.
+MACHINE_FEATURES:append:use-nxp-bsp = " dpdk optee"
 
 KERNEL_DEVICETREE = " \
     freescale/${KERNEL_DEVICETREE_BASENAME}.dtb \

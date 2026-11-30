@@ -2,6 +2,8 @@
 
 require conf/machine/include/imx95-cargt.inc
 
+# No Wi-Fi or Bluetooth radio on the 00414: CARGT_WIRELESS stays "none".
+
 # 19x19 i.MX 95 with LPDDR5 and the EVK PMIC set (PF09 + PF5301 + PF5302).
 #
 # DDR init runs in OEI on the M33, using the Cargt cargt00414 board port
