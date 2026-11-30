@@ -6,6 +6,13 @@ After=nxp-wifi.service bluetooth.service
 # this unit, so ask for it directly.
 Wants=bluetooth.service
 
+# Skip (not fail) when no SDIO Wi-Fi/BT chip enumerated: a SOM built without
+# its radio, an empty M.2 slot, or an SDIO init failure. Without this the
+# unit waits 30 s for mlan0 and then fails. nxp-wifi.service (ordered before
+# this unit) has already given SDIO up to 5 s to enumerate, so a plain check
+# is enough here and the wait isn't repeated.
+ConditionPathExistsGlob=/sys/bus/sdio/devices/*
+
 [Service]
 Type=oneshot
 # The IW612 runs one combined Wi-Fi+BT firmware (sduart_nw61x_v1.bin.se, from
