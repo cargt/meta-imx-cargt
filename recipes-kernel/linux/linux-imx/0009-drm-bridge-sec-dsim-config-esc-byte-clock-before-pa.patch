@@ -1,4 +1,5 @@
 From: Claude <noreply@anthropic.com>
+Date: Mon, 31 Aug 2026 14:47:41 -0500
 Subject: [PATCH] drm/bridge: sec-dsim: config esc/byte clock before panel prepare
 
 sec_mipi_dsim_bridge_atomic_enable() calls drm_panel_prepare(dsim->panel)
