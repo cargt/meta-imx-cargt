@@ -7,6 +7,23 @@ FILESEXTRAPATHS:prepend := "${THISDIR}/${BPN}:"
 # gets a vermagic the kernel rejects.
 KERNEL_LOCALVERSION = "${LOCALVERSION}"
 
+# Keep kernel.release to <version>${LOCALVERSION} (e.g. 6.18.37-2.1.0), with no
+# "-g<hash>-dirty". meta-freescale's fsl-kernel-localversion defaults
+# SCMVERSION to "y", which turns on CONFIG_LOCALVERSION_AUTO, and the kernel's
+# setlocalversion then appends the HEAD hash of the patched work tree. That
+# hash is not part of any task signature: it depends on the dates git gives the
+# patch commits, and the do_patch:append edits always make it "-dirty". With
+# the shared sstate and hash-equivalence server one build could then package
+# the kernel as one version while make-mod-scripts regenerated kernel.release
+# as another, and out-of-tree modules depended on a kernel-<version> package
+# that didn't exist.
+# The kernel's Kconfig defaults LOCALVERSION_AUTO to y, so
+# cargt_common_kernel_config_mods.cfg turns it off too. LINUX_VERSION_EXTENSION
+# would otherwise become ${LOCALVERSION} with SCMVERSION off and give
+# "-2.1.0-2.1.0", since KERNEL_LOCALVERSION above already adds it.
+SCMVERSION = "n"
+LINUX_VERSION_EXTENSION = ""
+
 # Standalone device tree source files, extracted out of the numbered patches
 # below so they get real git history/diffs instead of being buried in patch
 # hunks. Installed into the kernel source tree after all patches have applied
