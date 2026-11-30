@@ -11,23 +11,50 @@
 # radio. SOMs without a radio (00324, 00414) leave it unset.
 #
 # Values:
-#   none   no Wi-Fi or Bluetooth radio
-#   iw612  NXP IW612 (Wi-Fi 6 + Bluetooth LE), SDIO + UART
+#   none    no Wi-Fi or Bluetooth radio: sets cargt-no-wireless (below)
+#   iw612   NXP IW612 (Wi-Fi 6 + Bluetooth LE), SDIO + UART
+#   mm6108  Morse Micro MM6108 Wi-Fi HaLow (00375 M.2 module), no Bluetooth
 #
 # Machines must not add wifi, bluetooth or chip flags (nxpiw612-sdio,
 # nxpwifi-*, nxp9098-*, ...) themselves; add a value here instead.
+# classes/cargt-wireless-check.bbclass enforces this at parse time: an unknown
+# value, or "none" next to wifi, bluetooth, morsemicro or an nxp* flag (a
+# machine that adds its own flags but never pulls in a SOM include), stops
+# the parse with an error.
 CARGT_WIRELESS ??= "none"
+INHERIT += "cargt-wireless-check"
 
-CARGT_WIRELESS_FEATURES[none] = ""
-# nxpiw612-sdio is the upstream (meta-freescale imx-base.inc) IW612 flag: it
-# installs firmware-nxp-wifi-nxpiw612-sdio (plus -nxp-common, which carries
-# wifi_mod_para.conf) and kernel-module-nxp-wlan. wifi and bluetooth install
-# nxp-wifi-systemd and nxp-bluetooth-systemd in the Cargt images.
-CARGT_WIRELESS_FEATURES[iw612] = "wifi bluetooth nxpiw612-sdio"
+# cargt-no-wireless: the Cargt images install no Wi-Fi or Bluetooth software,
+# linux-imx builds without the Bluetooth and 802.11 stacks
+# (cargt_no_wireless_kernel_config_mods.cfg), and on a SOM whose DT describes a
+# radio, every DTB the machine builds includes CARGT_NO_WIRELESS_DTSI, so the
+# radio is left powered down and never probed (DTB file names don't change).
+CARGT_WIRELESS_FEATURES_none = "cargt-no-wireless"
+# nxpiw612-sdio is the upstream IW612 flag. meta-freescale's imx-base.inc
+# (the one the machines include: it comes before this layer's own
+# conf/machine/include/imx-base.inc copy in BBPATH, and that copy has no
+# IW612 mapping) adds firmware-nxp-wifi-nxpiw612-sdio to MACHINE_FIRMWARE and
+# kernel-module-nxp-wlan (moal) to MACHINE_EXTRA_RRECOMMENDS; the firmware
+# package RDEPENDS on -nxp-common (wifi_mod_para.conf) and carries this
+# layer's uartuart_n61x_v1.bin.se (firmware-nxp-wifi_%.bbappend). meta-imx-bsp
+# adds nxp-wlan-sdk. wifi and bluetooth install nxp-wifi-systemd and
+# nxp-bluetooth-systemd in the Cargt images.
+CARGT_WIRELESS_FEATURES_iw612 = "wifi bluetooth nxpiw612-sdio"
+# morsemicro makes the Cargt images install the HaLow driver and firmware in
+# place of the NXP Wi-Fi and Bluetooth services.
+CARGT_WIRELESS_FEATURES_mm6108 = "wifi morsemicro"
 
-MACHINE_FEATURES:append = " ${@(lambda f: f if f is not None else bb.fatal('CARGT_WIRELESS = \"%s\" is not a known radio, see conf/machine/include/cargt-wireless.inc' % d.getVar('CARGT_WIRELESS')))(d.getVarFlag('CARGT_WIRELESS_FEATURES', d.getVar('CARGT_WIRELESS')))}"
+# A plain nested reference (not a varflag lookup), so bitbake tracks which
+# table entry each machine uses and rehashes when one changes. An unknown
+# value is caught by cargt-wireless-check.bbclass.
+MACHINE_FEATURES:append = " ${CARGT_WIRELESS_FEATURES_${CARGT_WIRELESS}}"
 
-# meta-imx-bsp adds nxpaw693-sdio to every i.MX 93 machine (for the NXP EVK's
-# AW693 module), which installs AW693 firmware and the NXP Wi-Fi driver. No
-# Cargt board has an AW693, so drop it through meta-imx's own removal list.
-MACHINE_FEATURES_IMX_REMOVALS:append = " nxpaw693-sdio"
+# DT include (in recipes-kernel/linux/linux-imx) that
+# leaves this SOM's radio unused, for CARGT_WIRELESS = "none". Set by SOM
+# includes whose DT describes a soldered radio. Empty: nothing to disable,
+# either because the DT has no radio or because the radio sits in a carrier
+# slot (00326 M.2) that is empty unless a product fits a module, so the DT
+# nodes for it are left as they are. "UNSUPPORTED": the SOM's DT has a radio
+# but no such include exists yet; linux-imx warns and the radio stays enabled
+# in the DT.
+CARGT_NO_WIRELESS_DTSI ??= ""
