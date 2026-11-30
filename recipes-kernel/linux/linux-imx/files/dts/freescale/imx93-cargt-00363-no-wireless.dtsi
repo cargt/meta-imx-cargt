@@ -1,0 +1,50 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * Copyright 2026 Cargt Inc.
+ *
+ * i.MX 93 00363 OSM-L SOM with its IW612 Wi-Fi/Bluetooth radio unused.
+ *
+ * linux-imx appends this to every .dts the machine builds when
+ * CARGT_WIRELESS = "none" (conf/machine/include/cargt-wireless.inc), so the
+ * DTB file names don't change. It only touches nodes that
+ * imx93-cargt-00363-osm-som.dts defines, so it works with any carrier.
+ * The guard keeps it to one copy when a .dts includes another .dts.
+ *
+ * It is safe on both SOM builds:
+ *  - IW612 fitted: the chip is held in power-down and never enumerated.
+ *  - IW612 not fitted: nothing probes the empty SDIO bus or BT UART, and
+ *    WL_REG_ON drives a net with nothing on it.
+ *
+ * Wi-Fi (SDIO on usdhc3): usdhc3 is disabled, so the SDIO card is never
+ * scanned and no Wi-Fi driver can bind. That leaves reg_usdhc3_vmmc
+ * (WL_REG_ON, the IW612 PDn pin) with no consumer. The fixed regulator
+ * requests its GPIO driven low at probe (it is neither boot-on nor
+ * always-on), and the regulator core switches unused regulators off after
+ * boot, so WL_REG_ON stays low and the IW612 stays powered down. The
+ * regulator node is kept on purpose: it owns the pad's pinmux
+ * (pinctrl_wifi_reg) and is what holds the line low.
+ *
+ * Bluetooth (UART on lpuart5): the bluetooth child is deleted and lpuart5
+ * disabled, so the kernel never tries to load btnxpuart for it. On the
+ * 00363, lpuart5 only goes to the IW612.
+ */
+
+#ifndef CARGT_IMX93_00363_NO_WIRELESS_DTSI
+#define CARGT_IMX93_00363_NO_WIRELESS_DTSI
+
+&usdhc3 {
+	status = "disabled";
+};
+
+&reg_usdhc3_vmmc {
+	/delete-property/ startup-delay-us;
+	/delete-property/ regulator-boot-on;
+	/delete-property/ regulator-always-on;
+};
+
+&lpuart5 {
+	status = "disabled";
+	/delete-node/ bluetooth;
+};
+
+#endif /* CARGT_IMX93_00363_NO_WIRELESS_DTSI */
