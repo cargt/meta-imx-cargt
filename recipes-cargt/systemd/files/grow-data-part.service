@@ -1,11 +1,12 @@
 [Unit]
-Description=Grow data partition
-After=local-fs.target
+Description=Grow and mount the data partition of the boot disk on /data
+After=local-fs.target systemd-udev-trigger.service
+Before=swupdate.service
 
 [Service]
-Type=simple
+Type=oneshot
 ExecStart=/usr/bin/grow-data-part.sh
-ExecStop=/bin/systemctl disable grow-data-part
+RemainAfterExit=yes
 
 [Install]
 WantedBy=multi-user.target
