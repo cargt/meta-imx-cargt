@@ -35,27 +35,33 @@ while :; do
 	sleep 1
 done
 
+# Grow the data partition (and only the partition: resize2fs runs after the
+# mount). Each step is checked by hand because set -e does not apply to a
+# function called from an || list, which is how it is called below.
 grow() {
-	last=$(lsblk -n -p -r -o NAME,TYPE "$disk" | awk '$2 == "part" { p = $1 } END { print p }')
+	last=$(lsblk -n -p -r -o NAME,TYPE "$disk" | awk '$2 == "part" { p = $1 } END { print p }') || return 1
 	[ "$part" = "$last" ] || { log "$part is not the last partition on $disk, not growing it"; return 0; }
 
 	p=$(basename "$part"); d=$(basename "$disk")
-	num=$(cat /sys/class/block/$p/partition)
-	start=$(cat /sys/class/block/$p/start)
-	size=$(cat /sys/class/block/$p/size)
-	total=$(cat /sys/class/block/$d/size)
+	num=$(cat /sys/class/block/$p/partition) || return 1
+	start=$(cat /sys/class/block/$p/start) || return 1
+	size=$(cat /sys/class/block/$p/size) || return 1
+	total=$(cat /sys/class/block/$d/size) || return 1
 	free=$((total - start - size))
 
 	# Less than 16 MiB left: treat as already grown (alignment slack).
 	[ "$free" -ge 32768 ] || return 0
 
 	log "growing $part (partition $num) by $((free / 2048)) MiB to the end of $disk"
-	echo ",+" | sfdisk --quiet --no-reread --no-tell-kernel -N "$num" "$disk"
-	partx -u -n "$num" "$disk"
+	echo ",+" | sfdisk --quiet --no-reread --no-tell-kernel -N "$num" "$disk" || return 1
+	partx -u -n "$num" "$disk" || return 1
 	log "partition grown to $(( $(cat /sys/class/block/$p/size) / 2048 )) MiB"
 }
 
-grow
+# A failed grow must not stop the mount: without /data mounted, SWUpdate
+# stages updates on the rootfs. The subshell also keeps an expansion error
+# inside grow() from ending this script.
+( grow ) || log "grow failed, mounting /data as it is"
 
 # Mount it on /data. udev may also auto-mount it under /run/media; mounting
 # the same filesystem twice is fine, but while udev's mount is in progress the

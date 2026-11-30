@@ -19,7 +19,7 @@ SRC_URI = " \
 "
 
 RDEPENDS:${PN} += "util-linux-sfdisk util-linux-partx util-linux-lsblk util-linux-findmnt \
-                   util-linux-mountpoint e2fsprogs-resize2fs"
+                   util-linux-mountpoint util-linux-findfs e2fsprogs-resize2fs"
 
 FILES:${PN} = " \
     ${systemd_system_unitdir}/grow-data-part.service \
