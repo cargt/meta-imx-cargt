@@ -17,6 +17,15 @@
 	 model = "Cargt i.MX91 00363 OSM-L SOM";
 	 compatible = "fsl,imx91-11x11-evk", "fsl,imx91";
 
+	/* Fixed MMC numbering: the i.MX SDHCI driver probes hosts in parallel,
+	 * so without these the eMMC can come up as mmc1/mmcblk1 and the kernel
+	 * waits forever for root=/dev/mmcblk0p1 that u-boot passes. */
+	aliases {
+		mmc0 = &usdhc1;
+		mmc1 = &usdhc2;
+		mmc2 = &usdhc3;
+	};
+
 	 chosen {
 		stdout-path = &lpuart1;
 	};
