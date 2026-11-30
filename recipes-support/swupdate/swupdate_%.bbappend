@@ -15,7 +15,9 @@ do_install:append() {
     cp -f ${WORKDIR}/swupdate.cfg ${D}/etc/swupdate.cfg         
 }
 
-RDEPENDS:${PN} += "lua tar zstd"
+# update.sh starts a trial boot with rollback only for a rootfs with
+# cargt-ab-boot, which marks the trial good; every image with SWUpdate has it.
+RDEPENDS:${PN} += "lua tar zstd cargt-ab-boot"
 DEPENDS += "kern-tools-native systemd"
 
 

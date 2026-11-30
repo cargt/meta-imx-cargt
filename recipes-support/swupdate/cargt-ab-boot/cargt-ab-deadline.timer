@@ -1,0 +1,13 @@
+[Unit]
+Description=Reboot an A/B trial boot that is not marked good in time
+# Started early, so a boot that hangs before timers.target still gets it
+DefaultDependencies=no
+
+[Timer]
+# Long enough for a slow first boot after an update; a trial boot that has
+# not been committed by then counts as failed.
+OnBootSec=10min
+AccuracySec=10s
+
+[Install]
+WantedBy=sysinit.target

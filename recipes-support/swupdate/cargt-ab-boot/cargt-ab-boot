@@ -1,0 +1,117 @@
+#!/bin/sh
+# Linux side of the Cargt A/B trial boot (see update.sh in cargt-image-swu for
+# the U-Boot side). After an update, U-Boot boots the new slot with
+# upgrade_available=1 and counts each boot in bootcount; once bootcount passes
+# bootlimit it falls back to the slot in cargt_ab_good.
+#
+#   cargt-ab-boot commit    mark this trial boot good (cargt-ab-commit.service)
+#   cargt-ab-boot deadline  reboot a trial boot that was never marked good
+#                           (cargt-ab-deadline.timer)
+#   cargt-ab-boot status    print the A/B state
+#
+# Both commit and deadline do nothing unless the slot booted is the one on
+# trial, so they are safe on every boot.
+set -u
+
+CONF=/etc/default/cargt-ab-boot
+CARGT_AB_REQUIRED_UNITS="swupdate.service"
+CARGT_AB_HOOK_DIR=/etc/cargt-ab-boot/commit.d
+# shellcheck source=/dev/null
+[ -r "$CONF" ] && . "$CONF"
+
+log() { echo "cargt-ab-boot: $*"; }
+
+getenv() { fw_printenv -n "$1" 2>/dev/null; }
+
+# The partition number of root= (the slot booted), e.g. 2 for /dev/mmcblk0p2.
+# Every Cargt i.MX U-Boot env passes root=/dev/mmcblk<dev>p<part>. A
+# root=PARTUUID= or PARTLABEL= is resolved to its device node first, as
+# update.sh does; that is only supported when U-Boot works it out for each
+# slot from mmcpart (see update.sh), not as a fixed value in the env.
+# UUID= and LABEL= are not supported (update.sh's mkfs.ext4 changes them).
+# Anything that is not partition 1 or 2 gives "", and then a trial is never
+# committed (U-Boot falls back after bootlimit).
+booted_part()
+{
+	root=$(sed -n 's/.*\broot=\([^ ]*\).*/\1/p' /proc/cmdline)
+	case "$root" in
+		/dev/*) ;;
+		*=*) root=$(findfs "$root" 2>/dev/null) ;;
+	esac
+	case "$root" in
+		/dev/*[!0-9][12]) echo "${root#"${root%?}"}" ;;
+		*) echo "" ;;
+	esac
+}
+
+# True when the slot booted is on trial
+on_trial()
+{
+	[ "$(getenv upgrade_available)" = "1" ] || return 1
+	part=$(booted_part)
+	envpart=$(getenv mmcpart)
+	if [ -z "$part" ] || [ "$part" != "$envpart" ]; then
+		log "upgrade_available=1 but slot $envpart is on trial and slot ${part:-?} booted; leaving it"
+		return 1
+	fi
+	return 0
+}
+
+commit()
+{
+	on_trial || exit 0
+
+	for unit in $CARGT_AB_REQUIRED_UNITS; do
+		if ! systemctl is-active --quiet "$unit"; then
+			log "not committing slot $part: $unit is $(systemctl is-active "$unit")"
+			exit 1
+		fi
+	done
+
+	if [ -d "$CARGT_AB_HOOK_DIR" ]; then
+		for hook in "$CARGT_AB_HOOK_DIR"/*; do
+			[ -x "$hook" ] || continue
+			if ! "$hook"; then
+				log "not committing slot $part: $hook failed"
+				exit 1
+			fi
+		done
+	fi
+
+	n=$(getenv bootcount)
+
+	# One environment write
+	script=$(mktemp) || exit 1
+	printf 'upgrade_available=0\nbootcount=0\ncargt_ab_status=committed-%s\n' "$part" > "$script"
+	if ! fw_setenv -s "$script"; then
+		rm -f "$script"
+		log "fw_setenv failed, slot $part not committed"
+		exit 1
+	fi
+	rm -f "$script"
+	log "slot $part committed after trial boot $n"
+}
+
+deadline()
+{
+	on_trial || exit 0
+	log "slot $part was not marked good in time (trial boot $(getenv bootcount)); rebooting"
+	systemctl --force reboot
+}
+
+status()
+{
+	echo "booted slot:       $(booted_part)"
+	echo "mmcpart:           $(getenv mmcpart)"
+	echo "upgrade_available: $(getenv upgrade_available)"
+	echo "bootcount:         $(getenv bootcount)/$(getenv bootlimit)"
+	echo "fallback slot:     $(getenv cargt_ab_good)"
+	echo "last result:       $(getenv cargt_ab_status)"
+}
+
+case "${1:-}" in
+	commit) commit ;;
+	deadline) deadline ;;
+	status) status ;;
+	*) echo "usage: $0 commit|deadline|status" >&2; exit 2 ;;
+esac
