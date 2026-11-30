@@ -91,7 +91,18 @@ do_install:append() {
             ${D}${systemd_system_unitdir}/weston.service
     fi
 
-    # The 00379 SPI display needs a pixman/RGB565 weston.ini at runtime.
+    # The 00379 SPI display, and a GUD USB display on boards that opt in with
+    # the U-Boot variable cargt_weston_display=gud, need a pixman/RGB565
+    # weston.ini at runtime; cargt-weston-spi-panel writes it and an env file.
+    # For GUD that env file also sets CARGT_WESTON_ARGS=--drm-device=<card>,
+    # so end ExecStart with it. Unset, systemd expands it to no arguments, so
+    # every other board runs the same command line as before.
+    if ${@bb.utils.contains('DISTRO_FEATURES', 'systemd', 'true', 'false', d)}; then
+        sed -i '/^ExecStart=.*\/weston /s/$/ $CARGT_WESTON_ARGS/' \
+            ${D}${systemd_system_unitdir}/weston.service
+        grep -q '^ExecStart=.*/weston .*\$CARGT_WESTON_ARGS$' ${D}${systemd_system_unitdir}/weston.service || \
+            bbfatal "weston.service: no ExecStart=.../weston line to append \$CARGT_WESTON_ARGS to"
+    fi
     install -Dm 0755 ${UNPACKDIR}/cargt-weston-spi-panel ${D}${libexecdir}/cargt-weston-spi-panel
     install -Dm 0644 ${UNPACKDIR}/cargt-spi-panel.conf ${D}${systemd_system_unitdir}/weston.service.d/cargt-spi-panel.conf
 }

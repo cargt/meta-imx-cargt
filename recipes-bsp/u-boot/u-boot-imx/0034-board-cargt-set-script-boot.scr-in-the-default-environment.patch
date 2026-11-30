@@ -1,0 +1,121 @@
+From c314f9b92ceb5cf5abdbfe943038837e5cd11d5d Mon Sep 17 00:00:00 2001
+From: Tim Carney <tim.carney@cargt.com>
+Date: Tue, 24 Nov 2026 12:37:30 -0600
+Subject: [PATCH] board: cargt: set script=boot.scr in the default environment
+
+bsp_bootcmd runs "loadbootscript", which loads ${script} from the root
+partition. The Cargt boards never defined script, so U-Boot's load
+command used ${bootfile} as the file name instead. A network boot
+(dhcp/tftp <file>) sets bootfile, and a saveenv keeps it: from then on
+every boot loads that file (on one board, the devicetree), fails to
+source it ("Bad FIT image format") and stops at the U-Boot prompt,
+whichever root partition is selected.
+
+Define script=boot.scr, as most boards with this boot script do. Cargt
+images ship no boot.scr, so loadbootscript fails cleanly and bsp_bootcmd
+goes on to load the kernel, whatever bootfile holds.
+
+This changes only the default environment: a board keeps its saved
+environment until it is reset (env default -a; saveenv) or the board is
+flashed with a cleared environment. SWUpdate's update.sh sets
+script=boot.scr in the saved environment of boards that have none.
+
+Upstream-Status: Inappropriate [Cargt board support]
+Signed-off-by: Tim Carney <tim.carney@cargt.com>
+---
+ board/nxp/imx95_frdm/imx95_frdm.env | 1 +
+ include/configs/imx8mp_00377.h      | 1 +
+ include/configs/imx91_00363.h       | 1 +
+ include/configs/imx93_00324.h       | 1 +
+ include/configs/imx93_00359.h       | 1 +
+ include/configs/imx93_00363.h       | 1 +
+ include/configs/imx95_00414.h       | 1 +
+ 7 files changed, 7 insertions(+)
+
+diff --git a/board/nxp/imx95_frdm/imx95_frdm.env b/board/nxp/imx95_frdm/imx95_frdm.env
+index e2af01a..d5f24b4 100644
+--- a/board/nxp/imx95_frdm/imx95_frdm.env
++++ b/board/nxp/imx95_frdm/imx95_frdm.env
+@@ -77,6 +77,7 @@ fdtfile=CONFIG_DEFAULT_FDT_FILE
+ bootm_size=0x10000000
+ mmcdev=CONFIG_ENV_MMC_DEVICE_INDEX
+ mmcpart=1
++script=boot.scr
+ mmcroot=/dev/mmcblk1p2 rootwait rw
+ mmcautodetect=yes
+ mmcargs=setenv bootargs ${jh_clk} ${mcore_args} console=${console}
+diff --git a/include/configs/imx8mp_00377.h b/include/configs/imx8mp_00377.h
+index 97d1273..d6b9b15 100644
+--- a/include/configs/imx8mp_00377.h
++++ b/include/configs/imx8mp_00377.h
+@@ -108,6 +108,7 @@
+ 	"bootm_size=0x10000000\0" \
+ 	"mmcdev="__stringify(CONFIG_SYS_MMC_ENV_DEV)"\0" \
+ 	"mmcpart=1\0" \
++	"script=boot.scr\0" \
+ 	"mmcroot=/dev/mmcblk1p2 rootwait rw\0" \
+ 	"mmcautodetect=yes\0" \
+ 	"mmcargs=setenv bootargs ${jh_clk} console=${console} " \
+diff --git a/include/configs/imx91_00363.h b/include/configs/imx91_00363.h
+index 6016475..1b30a72 100644
+--- a/include/configs/imx91_00363.h
++++ b/include/configs/imx91_00363.h
+@@ -79,6 +79,7 @@
+ 	"bootm_size=0x10000000\0"	\
+ 	"mmcdev=" __stringify(CONFIG_SYS_MMC_ENV_DEV) "\0" \
+ 	"mmcpart=1\0"			\
++	"script=boot.scr\0"			\
+ 	"mmcautodetect=yes\0"		\
+ 	"mmcargs=setenv bootargs console=${console} " \
+ 		"root=/dev/mmcblk${mmcdev}p${mmcpart} rootwait rw\0" \
+diff --git a/include/configs/imx93_00324.h b/include/configs/imx93_00324.h
+index 47b4b73..9e3937d 100644
+--- a/include/configs/imx93_00324.h
++++ b/include/configs/imx93_00324.h
+@@ -93,6 +93,7 @@
+ 	"bootm_size=0x10000000\0" \
+ 	"mmcdev=" __stringify(CONFIG_SYS_MMC_ENV_DEV)"\0" \
+ 	"mmcpart=1\0" \
++	"script=boot.scr\0" \
+ 	"mmcautodetect=yes\0" \
+ 	"mmcargs=setenv bootargs ${jh_clk} console=${console} " \
+ 		"root=/dev/mmcblk${mmcdev}p${mmcpart} rootwait rw\0" \
+diff --git a/include/configs/imx93_00359.h b/include/configs/imx93_00359.h
+index ae2ed5b..1b27a2d 100644
+--- a/include/configs/imx93_00359.h
++++ b/include/configs/imx93_00359.h
+@@ -94,6 +94,7 @@
+ 	"bootm_size=0x10000000\0" \
+ 	"mmcdev=" __stringify(CONFIG_SYS_MMC_ENV_DEV)"\0" \
+ 	"mmcpart=1\0" \
++	"script=boot.scr\0" \
+ 	"mmcautodetect=yes\0" \
+ 	"mmcargs=setenv bootargs ${jh_clk} console=${console} " \
+ 		"root=/dev/mmcblk${mmcdev}p${mmcpart} rootwait rw\0" \
+diff --git a/include/configs/imx93_00363.h b/include/configs/imx93_00363.h
+index b055c92..152e4a5 100644
+--- a/include/configs/imx93_00363.h
++++ b/include/configs/imx93_00363.h
+@@ -93,6 +93,7 @@
+ 	"bootm_size=0x10000000\0" \
+ 	"mmcdev=" __stringify(CONFIG_SYS_MMC_ENV_DEV)"\0" \
+ 	"mmcpart=1\0" \
++	"script=boot.scr\0" \
+ 	"mmcautodetect=yes\0" \
+ 	"mmcargs=setenv bootargs ${jh_clk} console=${console} " \
+ 		"root=/dev/mmcblk${mmcdev}p${mmcpart} rootwait rw\0" \
+diff --git a/include/configs/imx95_00414.h b/include/configs/imx95_00414.h
+index e38b69f..2477f80 100644
+--- a/include/configs/imx95_00414.h
++++ b/include/configs/imx95_00414.h
+@@ -62,6 +62,7 @@
+ 	"bootm_size=0x10000000\0" \
+ 	"mmcdev=" __stringify(CONFIG_ENV_MMC_DEVICE_INDEX) "\0" \
+ 	"mmcpart=1\0" \
++	"script=boot.scr\0" \
+ 	"mmcautodetect=yes\0" \
+ 	"mmcargs=setenv bootargs ${mcore_args} console=${console} " \
+ 		"root=/dev/mmcblk${mmcdev}p${mmcpart} rootwait rw\0" \
+-- 
+2.34.1
+

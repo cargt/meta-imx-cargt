@@ -1,0 +1,88 @@
+#!/bin/sh
+# Mirror the panel over VNC: write a copy of weston.ini that loads the VNC
+# backend next to DRM ([core] backend=drm,vnc) and makes the VNC output a
+# mirror of the connected display ([output] mirror-of), plus an environment
+# file that points $XDG_CONFIG_HOME at it (the weston.service drop-in reads
+# it). The VNC output stays off until a viewer connects, so an idle board
+# pays almost nothing.
+#
+# Runs after cargt-weston-spi-panel (drop-ins run in name order) and builds
+# on its weston.ini when that wrote one. Port 5900, TLS with the key pair
+# from cargt-weston-vnc-keys.service, login as the user Weston runs as.
+# shared-seat: VNC drives the board's own seat, because a Chromium kiosk
+# ignores input from a second seat.
+#
+# Off switch: touch /data/weston-vnc/disabled, then restart weston.
+# Pick a display other than the first connected one: write its Weston
+# output name (e.g. HDMI-A-1, as in weston.log) to /data/weston-vnc/output.
+conf=/data/weston-vnc
+dir=/run/cargt-weston
+# Frames per second sent to the viewer at most.
+refresh_rate=12
+
+[ -e "$conf/disabled" ] && exit 0
+if [ ! -s "$conf/tls.key" ] || [ ! -s "$conf/tls.crt" ]; then
+    echo "cargt-weston-vnc: no TLS key pair in $conf, VNC stays off" >&2
+    exit 0
+fi
+
+# When cargt-weston-spi-panel points Weston at one card (--drm-device, for a
+# GUD USB display), Weston drives only that card's connectors, so mirror one
+# of those.
+card=$(sed -n 's/^CARGT_WESTON_ARGS=.*--drm-device=\(card[0-9]*\).*/\1/p' "$dir/env" 2>/dev/null)
+output=$(cat "$conf/output" 2>/dev/null)
+if [ -z "$output" ]; then
+    for s in /sys/class/drm/${card:-card*}-*/status; do
+        [ "$(cat "$s" 2>/dev/null)" = connected ] || continue
+        output=${s%/status}
+        output=${output##*/}
+        output=${output#card*-}
+        # The kernel and Weston name connectors alike ("HDMI-A-1"), except
+        # for types newer than Weston's name table, which it calls
+        # UNNAMED-<n>: the SPI panel (mipi-dbi) and a GUD USB display.
+        case "${output%-*}" in
+            Writeback|SPI|USB) output=UNNAMED-${output##*-} ;;
+        esac
+        break
+    done
+fi
+if [ -z "$output" ]; then
+    echo "cargt-weston-vnc: no connected display to mirror, VNC stays off" >&2
+    exit 0
+fi
+
+# cargt-weston-spi-panel (weston-init, same weston.service) runs first on
+# every start and empties $dir, writing weston.ini (and the env file) there
+# only for the SPI display or an opted-in GUD display. So any weston.ini here is its output, never an earlier run of
+# this script, and an early exit above leaves no VNC config behind. Keep
+# that in mind if the SPI panel script ever stops clearing $dir.
+mkdir -p "$dir"
+base=/etc/xdg/weston/weston.ini
+[ -f "$dir/weston.ini" ] && base="$dir/weston.ini"
+
+sed -e '/^backends\{0,1\}=/d' -e '/^\[core\]/a backend=drm,vnc' "$base" > "$dir/weston.ini.new"
+if ! grep -q '^\[core\]' "$dir/weston.ini.new"; then
+    printf '[core]\nbackend=drm,vnc\n\n' | cat - "$dir/weston.ini.new" > "$dir/weston.ini.tmp"
+    mv "$dir/weston.ini.tmp" "$dir/weston.ini.new"
+fi
+cat >> "$dir/weston.ini.new" <<EOT
+
+[vnc]
+refresh-rate=$refresh_rate
+shared-seat=true
+tls-cert=$conf/tls.crt
+tls-key=$conf/tls.key
+
+[output]
+name=vnc
+mirror-of=$output
+EOT
+mv "$dir/weston.ini.new" "$dir/weston.ini"
+# Add to the env file, don't replace it: cargt-weston-spi-panel may have
+# written CARGT_WESTON_ARGS there.
+grep -qs '^XDG_CONFIG_HOME=' "$dir/env" || echo "XDG_CONFIG_HOME=$dir" >> "$dir/env"
+# Log the certificate fingerprint, so a viewer (or the rack manager) can
+# pin it instead of trusting a self-signed certificate blindly.
+fp=$(openssl x509 -noout -fingerprint -sha256 -in "$conf/tls.crt" 2>/dev/null)
+echo "cargt-weston-vnc: mirroring $output on port 5900, certificate ${fp:-fingerprint unreadable}"
+exit 0
