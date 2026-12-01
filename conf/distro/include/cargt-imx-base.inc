@@ -124,8 +124,11 @@ PACKAGE_ARCH:pn-oem-prov-app = "${MACHINE_ARCH}"
 # archs follow the machine's real package archs, so they stay right when a tune changes. MACHINE_SOCARCH is only
 # set by fsl-dynamic-packagearch (i.MX machines), so it is left out when empty. Distros pick their feed with
 # CARGT_FEED_RELEASE (e.g. cargt-imx-rt.conf).
+# This branch is the LF6.18.37 line: its kernel and NXP packages differ from wrynose's (LF6.18.20), so its images
+# use their own feed, linux-imx/wrynose-6.18.37. Nothing publishes that feed yet, so until it exists `apt update`
+# reports this source as missing; that is better than installing packages built for the 6.18.20 kernel.
 CARGT_FEED_BASE ?= "https://yocto.cargt.com/linux-imx"
-CARGT_FEED_RELEASE ?= "wrynose"
+CARGT_FEED_RELEASE ?= "wrynose-6.18.37"
 PACKAGE_FEED_URIS ?= "${CARGT_FEED_BASE}/${CARGT_FEED_RELEASE}"
 PACKAGE_FEED_BASE_PATHS ?= ""
 PACKAGE_FEED_ARCHS ?= "all ${TUNE_PKGARCH} ${@d.getVar('MACHINE_SOCARCH') or ''} ${MACHINE_ARCH}"
