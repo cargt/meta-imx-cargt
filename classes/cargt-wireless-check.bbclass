@@ -10,6 +10,10 @@ python cargt_wireless_check() {
     d = e.data
     machine = d.getVar('MACHINE')
     value = d.getVar('CARGT_WIRELESS')
+    # Not a Cargt i.MX machine (e.g. another multiconfig in the same build
+    # that never included cargt-wireless.inc): nothing to check.
+    if value is None:
+        return
     if d.getVar('CARGT_WIRELESS_FEATURES_%s' % value) is None:
         bb.fatal('%s: CARGT_WIRELESS = "%s" is not a known radio, see '
                  'conf/machine/include/cargt-wireless.inc' % (machine, value))
