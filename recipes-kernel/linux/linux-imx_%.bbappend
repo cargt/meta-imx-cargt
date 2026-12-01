@@ -145,12 +145,16 @@ do_patch:append() {
         grep -qxF "dtb-\$(CONFIG_ARCH_MXC) += $dtb" ${S}/arch/arm64/boot/dts/freescale/Makefile || \
             echo "dtb-\$(CONFIG_ARCH_MXC) += $dtb" >> ${S}/arch/arm64/boot/dts/freescale/Makefile
     done
+}
 
-    # CARGT_WIRELESS = "none" on a SOM whose DT describes its radio: every .dts
-    # this machine builds includes the SOM's no-wireless DT include, so the
-    # DTBs keep their file names (U-Boot fdtfile, SWU contents and update.sh
-    # are unaffected) but leave the radio powered down and unprobed. The cp
-    # above restores the pristine .dts files first, so a re-run appends once.
+# CARGT_WIRELESS = "none" on a SOM whose DT describes its radio: every .dts
+# this machine builds includes the SOM's no-wireless DT include, so the DTBs
+# keep their file names (U-Boot fdtfile, SWU contents and update.sh are
+# unaffected) but leave the radio powered down and unprobed. This runs at the
+# start of do_configure, after every do_patch (including a product layer's
+# do_patch:append that installs its own .dts), and appends the include only
+# once per file, so a re-run of do_configure doesn't add it twice.
+do_configure:prepend() {
     if [ -n "${CARGT_NO_WIRELESS_DTS_INCLUDE}" ]; then
         [ -f "${S}/arch/arm64/boot/dts/freescale/${CARGT_NO_WIRELESS_DTS_INCLUDE}" ] || \
             bbfatal "CARGT_NO_WIRELESS_DTSI: ${CARGT_NO_WIRELESS_DTS_INCLUDE} not found"
@@ -160,7 +164,8 @@ do_patch:append() {
             case "$dtb" in *.dtb) ;; *) continue ;; esac
             dts="${S}/arch/arm64/boot/dts/${dtb%.dtb}.dts"
             [ -f "$dts" ] || bbfatal "cargt-no-wireless: $dts not found"
-            printf '\n#include "%s"\n' "${CARGT_NO_WIRELESS_DTS_INCLUDE}" >> "$dts"
+            grep -qxF '#include "${CARGT_NO_WIRELESS_DTS_INCLUDE}"' "$dts" || \
+                printf '\n#include "%s"\n' "${CARGT_NO_WIRELESS_DTS_INCLUDE}" >> "$dts"
         done
     fi
 }
