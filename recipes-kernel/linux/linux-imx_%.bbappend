@@ -74,11 +74,13 @@ DELTA_KERNEL_DEFCONFIG += "cargt_common_kernel_config_mods.cfg \
 # into the kernel tree after the patches and include it from every .dts this
 # machine builds, so the DTBs keep their file names (U-Boot fdtfile, SWU
 # contents and update.sh are unaffected) but leave the radio powered down and
-# unprobed. The include has a guard, and the grep keeps a re-run from adding
-# the line twice.
+# unprobed. It runs at the start of do_configure, after every do_patch
+# (including a product layer's do_patch:append that installs its own .dts).
+# The include has a guard, and the grep keeps a re-run from adding the line
+# twice.
 CARGT_NO_WIRELESS_DTS_INCLUDE = "${@d.getVar('CARGT_NO_WIRELESS_DTSI') if bb.utils.contains('MACHINE_FEATURES', 'cargt-no-wireless', True, False, d) and d.getVar('CARGT_NO_WIRELESS_DTSI') not in ('', 'UNSUPPORTED', None) else ''}"
 
-do_patch:append() {
+do_configure:prepend() {
     if [ -n "${CARGT_NO_WIRELESS_DTS_INCLUDE}" ]; then
         [ -f "${WORKDIR}/${CARGT_NO_WIRELESS_DTS_INCLUDE}" ] || \
             bbfatal "CARGT_NO_WIRELESS_DTSI: ${CARGT_NO_WIRELESS_DTS_INCLUDE} not found"
