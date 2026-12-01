@@ -81,10 +81,88 @@ get_update_device()
 	echo "get_update_device=${UPDATE_ROOT}" >> "$LOG"
 }
 
+# Every mount of the update device, as seen by any process on the system:
+# one "<pid> <mount point>" line per mount, from one process per mount
+# namespace and root directory. A mount made in, or copied into, another
+# mount namespace (a service or program started with unshare, a container)
+# is not removed by an umount here. /proc/<pid>/mountinfo lists the mounts of
+# the process's namespace that it can reach from its root, with the major:minor
+# in field 3 and the mount point (relative to that root, octal escaped) in
+# field 5.
+update_device_mounts()
+{
+	seen=" "
+	for mi in $(grep -l " $UPDATE_DEVNO " /proc/[0-9]*/mountinfo 2>/dev/null); do
+		pid=${mi#/proc/}
+		pid=${pid%/mountinfo}
+		key="$(readlink "/proc/$pid/ns/mnt" 2>/dev/null)@$(readlink "/proc/$pid/root" 2>/dev/null)"
+		case "$seen" in *" $key "*) continue ;; esac
+		seen="$seen$key "
+		awk -v d="$UPDATE_DEVNO" -v p="$pid" '$3 == d { print p, $5 }' "$mi" 2>/dev/null
+	done
+}
+
+# Name what is holding the update device: its mounts in any mount namespace
+# and the processes that have it open
+update_device_holders()
+{
+	holders=$(
+		update_device_mounts | while read -r pid mnt; do
+			echo "mounted at $(printf '%b' "$mnt") in the mount namespace of pid $pid ($(cat "/proc/$pid/comm" 2>/dev/null))"
+		done
+		for fd in /proc/[0-9]*/fd/*; do
+			[ "$fd" -ef "$UPDATE_ROOT" ] 2>/dev/null || continue
+			pid=${fd#/proc/}
+			pid=${pid%%/*}
+			echo "open by pid $pid ($(cat "/proc/$pid/comm" 2>/dev/null))"
+		done
+	)
+	echo "${holders:-no mount or open file found}" | sed -e ':a' -e 'N' -e '$!ba' -e 's/\n/; /g'
+}
+
+# Unmount the update device everywhere before it is formatted. udev's
+# automount (udev-extraconf) mounts the inactive slot at /run/media/<name>;
+# a process started in its own mount namespace after that keeps a copy of
+# the mount that an umount here does not reach (unless the namespace is a
+# propagation slave, as systemd's are), and mkfs.ext4 then fails with the
+# device "apparently in use by the system". Unmount it in each such
+# namespace with nsenter, from the holding process's root. A few passes,
+# as mounts can be stacked and an unmount can propagate to other namespaces.
+release_update_device()
+{
+	UPDATE_DEVNO=$(cat "/sys/class/block/${UPDATE_ROOT##*/}/dev" 2>/dev/null) ||
+		fail "$UPDATE_ROOT is not a block device"
+	own_ns=$(readlink /proc/self/ns/mnt)
+
+	for pass in 1 2 3; do
+		mounts=$(update_device_mounts)
+		[ -n "$mounts" ] || return 0
+		echo "$mounts" | while read -r pid mnt; do
+			# An earlier umount may have propagated here already
+			# (systemd services' namespaces are slaves of this one)
+			awk -v d="$UPDATE_DEVNO" '$3 == d { f = 1 } END { exit !f }' \
+				"/proc/$pid/mountinfo" 2>/dev/null || continue
+			mnt=$(printf '%b' "$mnt")
+			if [ "$(readlink "/proc/$pid/ns/mnt" 2>/dev/null)" = "$own_ns" ] &&
+			   [ "$(readlink "/proc/$pid/root" 2>/dev/null)" = "/" ]; then
+				echo "umount $mnt" >> "$LOG"
+				umount "$mnt" 2>> "$LOG"
+			else
+				echo "umount $mnt in the mount namespace of pid $pid ($(cat "/proc/$pid/comm" 2>/dev/null))" >> "$LOG"
+				nsenter -m -r -t "$pid" umount "$mnt" 2>> "$LOG"
+			fi
+		done
+	done
+
+	[ -z "$(update_device_mounts)" ] ||
+		fail "can't unmount $UPDATE_ROOT: $(update_device_holders)"
+}
+
 format_update_device()
 {
-	umount -q "$UPDATE_ROOT"
-	mkfs.ext4 -q -F "$UPDATE_ROOT" || fail "mkfs.ext4 $UPDATE_ROOT failed"
+	release_update_device
+	mkfs.ext4 -q -F "$UPDATE_ROOT" 2>> "$LOG" ||
+		fail "mkfs.ext4 $UPDATE_ROOT failed; $(update_device_holders)"
 	mkdir -p "$MNT"
 	mount "$UPDATE_ROOT" "$MNT" || fail "mount $UPDATE_ROOT failed"
 
