@@ -14,5 +14,8 @@ PYPI_PACKAGE = "sdbus-networkmanager"
 # Dependencies
 DEPENDS += "python3-sdbus"
 
-# Additional dependencies if needed, for example, for NetworkManager itself
-RDEPENDS:${PN} += "networkmanager python3-sdbus"
+# The bindings talk to NetworkManager over D-Bus, so they need the daemon, not
+# the "networkmanager" meta-package: that one recommends every plugin, which
+# brought the Wi-Fi and Bluetooth plugins (and wpa-supplicant, bluez5) into
+# images for machines without a radio.
+RDEPENDS:${PN} += "networkmanager-daemon python3-sdbus"
