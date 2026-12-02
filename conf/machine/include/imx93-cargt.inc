@@ -1,8 +1,11 @@
 require conf/machine/include/imx-base.inc
 require conf/machine/include/arm/armv8-2a/tune-cortexa55.inc
+require conf/machine/include/cargt-wireless.inc
 
-MACHINE_FEATURES += "pci wifi bluetooth gpu"
-MACHINE_FEATURES:append:use-nxp-bsp = " optee jailhouse iw612"
+# No "pci": the i.MX 93 has no PCIe. Wi-Fi/Bluetooth come from CARGT_WIRELESS
+# (cargt-wireless.inc), set by the SOM include or the machine.
+MACHINE_FEATURES += "gpu"
+MACHINE_FEATURES:append:use-nxp-bsp = " optee jailhouse"
 
 IMX_DEFAULT_BOOTLOADER:use-nxp-bsp = "u-boot-imx"
 IMX_DEFAULT_BOOTLOADER:use-mainline-bsp = "u-boot-fslc"

@@ -49,10 +49,14 @@ SRC_URI += "file://cargt_common_kernel_config_mods.cfg \
             file://cargt_00428_kernel_config_mods.cfg \
             file://cargt_t1l_kernel_config_mods.cfg \
             file://cargt_st7789t3_kernel_config_mods.cfg \
+            file://cargt_no_wireless_kernel_config_mods.cfg \
+            file://imx93-cargt-00363-no-wireless.dtsi \
+            file://imx91-cargt-00363-no-wireless.dtsi \
             "
 
 DELTA_KERNEL_DEFCONFIG += "cargt_common_kernel_config_mods.cfg \
             ${@bb.utils.contains('MACHINE_FEATURES', 'cargt-router', 'cargt_router_kernel_config_mods.cfg','', d)} \
+            ${@bb.utils.contains('MACHINE_FEATURES', 'cargt-no-wireless', 'cargt_no_wireless_kernel_config_mods.cfg','', d)} \
             ${@bb.utils.contains('MACHINE_FEATURES', '00324', 'cargt_00324_kernel_config_mods.cfg','', d)} \
             ${@bb.utils.contains('MACHINE_FEATURES', '00326', 'cargt_00326_kernel_config_mods.cfg','', d)} \
             ${@bb.utils.contains('MACHINE_FEATURES', '00359', 'cargt_00359_kernel_config_mods.cfg','', d)} \
@@ -64,3 +68,39 @@ DELTA_KERNEL_DEFCONFIG += "cargt_common_kernel_config_mods.cfg \
             ${@bb.utils.contains('MACHINE_FEATURES', 't1l', 'cargt_t1l_kernel_config_mods.cfg','', d)} \
             ${@bb.utils.contains('MACHINE_FEATURES', 'ST7789T3', 'cargt_st7789t3_kernel_config_mods.cfg','', d)} \
             "
+
+# CARGT_WIRELESS = "none" on a SOM whose DT describes its radio: copy the SOM's
+# no-wireless DT include (CARGT_NO_WIRELESS_DTSI, conf/machine/include/cargt-wireless.inc)
+# into the kernel tree after the patches and include it from every .dts this
+# machine builds, so the DTBs keep their file names (U-Boot fdtfile, SWU
+# contents and update.sh are unaffected) but leave the radio powered down and
+# unprobed. It runs at the start of do_configure, after every do_patch
+# (including a product layer's do_patch:append that installs its own .dts).
+# The include has a guard, and the grep keeps a re-run from adding the line
+# twice.
+CARGT_NO_WIRELESS_DTS_INCLUDE = "${@d.getVar('CARGT_NO_WIRELESS_DTSI') if bb.utils.contains('MACHINE_FEATURES', 'cargt-no-wireless', True, False, d) and d.getVar('CARGT_NO_WIRELESS_DTSI') not in ('', 'UNSUPPORTED', None) else ''}"
+
+do_configure:prepend() {
+    if [ -n "${CARGT_NO_WIRELESS_DTS_INCLUDE}" ]; then
+        [ -f "${WORKDIR}/${CARGT_NO_WIRELESS_DTS_INCLUDE}" ] || \
+            bbfatal "CARGT_NO_WIRELESS_DTSI: ${CARGT_NO_WIRELESS_DTS_INCLUDE} not found"
+        install -m 0644 "${WORKDIR}/${CARGT_NO_WIRELESS_DTS_INCLUDE}" ${S}/arch/arm64/boot/dts/freescale/
+        for dtb in ${KERNEL_DEVICETREE}; do
+            # Overlays (.dtbo) apply on top of a base DTB that already
+            # includes it.
+            case "$dtb" in *.dtb) ;; *) continue ;; esac
+            dts="${S}/arch/arm64/boot/dts/${dtb%.dtb}.dts"
+            [ -f "$dts" ] || bbfatal "cargt-no-wireless: $dts not found"
+            grep -qF "#include \"${CARGT_NO_WIRELESS_DTS_INCLUDE}\"" "$dts" || \
+                printf '\n#include "%s"\n' "${CARGT_NO_WIRELESS_DTS_INCLUDE}" >> "$dts"
+        done
+    fi
+}
+
+python () {
+    if bb.utils.contains('MACHINE_FEATURES', 'cargt-no-wireless', True, False, d) and \
+            d.getVar('CARGT_NO_WIRELESS_DTSI') == 'UNSUPPORTED':
+        bb.warn('%s: CARGT_WIRELESS = "none", but this SOM has no no-wireless DT include yet, '
+                'so its radio stays enabled in the DT (CARGT_NO_WIRELESS_DTSI, see '
+                'conf/machine/include/cargt-wireless.inc)' % d.getVar('MACHINE'))
+}
